@@ -6,7 +6,8 @@ namespace SwashbucklerDiary.Rcl.Services
         /// 截图
         /// </summary>
         /// <param name="selector">元素选择器</param>
+        /// <param name="scale">缩放倍数，默认 2（高清）</param>
         /// <returns>文件路径</returns>
-        Task<string?> CaptureAsync(string selector);
+        Task<string?> CaptureAsync(string selector, int scale = 2);
     }
 }

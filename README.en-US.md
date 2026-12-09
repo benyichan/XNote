@@ -1,181 +1,64 @@
-<h1 align="center">Swashbuckler Diary</h1>
+# XNote
 
-<div align="center">
+An open-source, cross-platform local diary app. **XNote is a modified version of [SwashbucklerDiary (侠客日记)](https://github.com/Yu-Core/SwashbucklerDiary) v1.31.5**, maintained by benyichan.
 
-English | [简体中文](./README.md)
+> English | [简体中文](./README.md)
 
-"Swashbuckler Diary" is an open source, cross platform local diary application.
+---
 
-Not all diaries are called daily records. This is a secret book of a swashbuckler! Record the details of your life and write your legend in the Jianghu.
+## ⚖️ License and upstream notice (read first)
 
-![GitHub Repo size](https://img.shields.io/github/repo-size/Yu-Core/SwashbucklerDiary?style=flat-square&color=FF5722)
-[![GitHub license](https://img.shields.io/github/license/Yu-Core/SwashbucklerDiary?style=flat-square)](LICENSE)
-[![GitHub Star](https://img.shields.io/github/stars/Yu-Core/SwashbucklerDiary?style=flat-square&color=FFEE58)](https://github.com/Yu-Core/SwashbucklerDiary/stargazers)
-![Release Download](https://img.shields.io/github/downloads/Yu-Core/SwashbucklerDiary/total?style=flat-square)
-[![Release Version](https://img.shields.io/github/v/release/Yu-Core/SwashbucklerDiary?style=flat-square&color=3cb371)](https://github.com/Yu-Core/SwashbucklerDiary/releases/latest)
-<a href="https://hellogithub.com/repository/f4e1065b09114738915da27ef18ba09b" target="_blank"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=f4e1065b09114738915da27ef18ba09b&claim_uid=jhAc53UNagbM7I9&theme=small" alt="Featured｜HelloGitHub" /></a>
-[![NET 10.0](https://img.shields.io/badge/dotnet-10.0-purple.svg?style=flat-square&color=512bd4)](https://learn.microsoft.com/zh-cn/dotnet/core/whats-new/dotnet-10)
+This repository follows the upstream license and publishes the **complete source**. No additional restrictions are imposed.
 
-</div>
+| Item | Details |
+| --- | --- |
+| License | **GNU Affero General Public License v3.0 (AGPL-3.0)**, same as upstream. Full text: [LICENSE.txt](./LICENSE.txt) |
+| Upstream | **Yu-Core/SwashbucklerDiary** v1.31.5 — <https://github.com/Yu-Core/SwashbucklerDiary> |
+| Upstream license | AGPL-3.0. Copyright in the original work remains with the original author(s); all upstream copyright notices and the license text are preserved |
+| Modification notice | This is a **modified version**, prominently declared here per AGPL-3.0 §5. See "Changes from upstream" below |
+| Modified by | benyichan (since 2026-12-08) |
+| Complete source | This repository is the complete corresponding source of the modified work; no source files were withheld |
+| §13 obligation | If you run a modified version and allow users to interact with it over a network, you must offer those users the corresponding source of your modified version |
 
-## 🌏️ Online preview
-[Live Demo（GitHub Pages）](https://yu-core.github.io/SwashbucklerDiary/)
+- The upstream original READMEs are preserved verbatim in [UPSTREAM.md](./UPSTREAM.md) and [UPSTREAM.en-US.md](./UPSTREAM.en-US.md) for attribution and provenance only.
+- `SwashbucklerDiary` remains in namespaces, project names and technical identifiers to preserve compatibility; it is not XNote's user-facing brand.
+- "SwashbucklerDiary / 侠客日记" is the upstream project name and belongs to its authors. XNote claims no upstream trademark authorization; it only uses the source code under AGPL-3.0.
+- See [NOTICE.md](./NOTICE.md) for the §5(a) modification notice.
 
-## 🛠️ Main Technology Stack
-- [Blazor Hybrid](https://learn.microsoft.com/aspnet/core/blazor/hybrid/)
-- [Blazor Server](https://learn.microsoft.com/aspnet/core/blazor/hosting-models#blazor-server)
-- [Blazor WebAssembly](https://learn.microsoft.com/aspnet/core/blazor/hosting-models#blazor-webassembly)
-- [Gir.Core](https://gircore.github.io/)
-- [Masa Blazor](https://docs.masastack.com/blazor/introduction/why-masa-blazor) 
-- [MAUI](https://learn.microsoft.com/dotnet/maui/)
-- [Serilog](https://serilog.net/)
-- [SqlSugar](https://www.donet5.com/Home/Doc) 
-- [Vditor](https://b3log.org/vditor/) 
+---
 
-## 🚀 Download Channels
-- [![Microsoft Store](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/store/detail/9P6PBVBF466L?launch=true&mode=full)
-- [GitHub Releases](https://github.com/Yu-Core/SwashbucklerDiary/releases)
-- [123pan](https://www.123912.com/s/eVjxjv-IfnX)
-- [China Mobile Cloud Disk](https://yun.139.com/shareweb/#/w/i/2u8omYzvLhqdo) (Extraction code: 3dgn)
-- [Baidu Mobile Assistant](https://shouji.baidu.com/detail/5000042660?source=appbaidu)
-- [Wandoujia](https://www.wandoujia.com/apps/8369224)
-- [CoolApk](https://www.coolapk.com/apk/937401)
-- [Tencent App Store](https://sj.qq.com/appdetail/com.yucore.swashbucklerdiary)
-- [HUAWEI AppGallery](https://appgallery.huawei.com/app/C107898911)
+## Changes from upstream
 
-## ⬇️ [Download Guide](./doc/download-guide.md)
-See details [./download-guide.md](./download-guide.md) 
+1. **Brand and identity:** renamed to XNote; Android application id `com.benyi.xnote` (`com.benyi.xnote.debug` for debug), co-installable with the official app; only `xnote://` is registered as URL scheme (legacy schemes are still recognized in-app for old note links); icons, splash, default avatar and signature replaced.
+2. **Upstream entry points removed:** upstream update check disabled; ICP number, store-review and sponsor entries removed from the About page; original author contact and sponsor QR codes removed; user agreement and privacy policy rewritten for XNote (fully local, zero collection).
+3. **Image sharing reworked:** the share dialog now offers 6 live themes (Minimal / Note / Archival / Letter / Gallery / Night), toggles for date, weather-mood-location, tags and footer, plus 3 text color palettes applied to the reading view; snapdom 2x export with save and system-share outputs (`XNote_yyyyMMdd_HHmmss.png`).
+4. **On This Day:** new `/onThisDay` page grouping diaries from previous years on the same month/day, waterfall layout by year; horizontal gallery card on the home page; calendar and settings entry points.
+5. **Daily reminder:** a local 09:00 notification ("N years ago, X diaries") with deep link, once-per-day dedupe, no push when there is no data, ROM background-freeze fallback, and an off switch.
+6. **Translations:** new UI strings for the above features across 12 languages.
 
-## ✨ Characteristics
-* Minimalist UI design
-* Markdown real-time rendering
-* Cross platform (Android, Windows, macOS, Web, Linux)
-* Multi size responsive interface layout
-* All data is stored locally without the need for networking
-* Privacy mode, guarding your secret diary
-* Supports images, audio, and video
-* Supports mathematical formulas, brain maps, charts, flowcharts, Gantt c harts, time series diagrams, and staff charts
-* Supports multiple languages
-* Supports dark mode
-* Label classification display
-* Weather, mood, location
-* Export multiple format files
-* Support text and image sharing
-* Support webdav backup
-* Synchronous transmission under the same local area network
+---
 
-## 🧩 Screenshot
-<table>
-    <tr>
-        <td><img src="./res/screenshots/Windows(1).png"/></td>
-        <td><img src="./res/screenshots/Windows(2).png"/></td>
-    </tr>
-    <tr>
-        <td><img src="./res/screenshots/Windows(3).png"/></td>
-        <td><img src="./res/screenshots/Windows(4).png"/></td>
-    </tr>
- </table>
+## Features and tech
 
- <table>
-    <tr>
-        <td><img src="./res/screenshots/Android(1).png"/></td>
-        <td><img src="./res/screenshots/Android(2).png"/></td>
-        <td><img src="./res/screenshots/Android(3).png"/></td>
-        <td><img src="./res/screenshots/Android(4).png"/></td>
-    </tr>
- </table>
+Local-first Markdown diary with privacy mode, media attachments, diagrams, tags, weather/mood/location, multi-format export, WebDAV backup and LAN sync — plus XNote's image sharing and On This Day features.
 
-## 🖥 Supported Platforms
-- Windows (Windows 11 and Windows 10 version 1809 or higher)
-- Android (Android 8.0 (API 26) or higher)
-- ~~iOS (iOS 14 or higher) (Virtual machine can run, physical machine has not been tested)~~
-- macOS (macOS 12 or higher)
-- Web
-- Linux
+Built with .NET 10, C#, Blazor Hybrid + MAUI, Blazor WebAssembly, Gir.Core, Masa.Blazor, Vditor, SqlSugar and Serilog. Solution files: `SwashbucklerDiary.Maui.slnx`, `SwashbucklerDiary.WebAssembly.slnx`, `SwashbucklerDiary.Gtk.slnx`, `SwashbucklerDiary.Server.slnx`. Most XNote changes live in `src/SwashbucklerDiary.Rcl/`.
 
-## 🌏️ Supported Languages
-| Code  | Language               | View                                                             |
-| ----- | ---------------------- | ---------------------------------------------------------------- |
-| ar-EG | Arabic (Egypt)         | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ar-EG.json)      |
-| de-DE | German                 | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/de-DE.json)      |
-| en-US | English (United States)| [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/en-US.json)      |
-| es-ES | Spanish (Spain)        | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/es-ES.json)      |
-| fr-FR | French (France)        | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/fr-FR.json)      |
-| ja-JP | Japanese               | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ja-JP.json)      |
-| ko-KR | Korean                 | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ko-KR.json)      |
-| pt-BR | Portuguese (Brazil)    | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/pt-BR.json)      |
-| ru-RU | Russian                | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ru-RU.json)      |
-| vi-VN | Vietnamese             | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/vi-VN.json)      |
-| zh-CN | Chinese (Simplified)   | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/zh-CN.json)      |
-| zh-TW | Chinese (Traditional)  | [View](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/zh-TW.json)      |
+Platforms: Android 8.0 (API 26)+, Windows 10 1809+, macOS 12+, Web, Linux (iOS untested, as upstream).
 
-## ⌨️ Development Environment
-[Visual Studio 2026](https://learn.microsoft.com/visualstudio/install/install-visual-studio?view=visualstudio)
+---
 
-- System requirements
+## Known issues
 
-    - Windows 10 version 1909 or higher: Home, Professional, Education, and Enterprise
+- **Inherited dependency advisories:** MySqlConnector 2.2.5 (moderate), SQLitePCLRaw.lib.e_sqlite3 2.1.11 (high). XNote uses the `bundle_green` SQLite driver locally; assess before upgrading.
+- Delivered APKs are signed with a local debug key, for verification/self-install only.
+- `.github/workflows/` are inherited upstream workflows and are not adapted for XNote.
+- New features were verified in a real browser on the WebAssembly build (Playwright); Android real-device acceptance testing is left to users.
 
-- Workload
+---
 
-    - Web and Cloud
-        - ASP.NET and Web Development
-    - Desktop and mobile apps
-        - Mobile development using .NET / .NET Multi platform App UI development
-        - .NET Desktop Development
+## License
 
-[Visual Studio Code](https://code.visualstudio.com/docs)
+[GNU AGPL-3.0](./LICENSE.txt) © 2007 Free Software Foundation, Inc.
 
-- Basic environment
- 
-    - [.Net 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-    - [libwebkitgtk-6.0-4(Optional)](https://packages.ubuntu.com/jammy/libwebkitgtk-6.0-4) (For develop Linux)
-    - [OpenJDK 17(Optional)](https://learn.microsoft.com/zh-cn/java/openjdk/download#openjdk-17) (For develop Android)
-    - [Xcode(Optional)](https://developer.apple.com/xcode) (For develop macOS)
-
-- Extension
-
-    - [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
-    - [.NET MAUI](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.dotnet-maui)
-
-## 🏗️ [Project structure](./directory-structure.md)
-See details [./directory-structure.md](./directory-structure.md)  
-
-## 🙏 Thanks to the following Open Source Projects
-- [.NET MAUI](https://github.com/dotnet/maui)
-- [ASP.NET Core](https://github.com/dotnet/aspnetcore)
-- [betterSearch](https://github.com/jayZOU/betterSearch)
-- [Blazored LocalStorage](https://github.com/Blazored/LocalStorage)
-- [AspNetCore.Components.WebView.Gtk](https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk)
-- [Brotli](https://github.com/google/brotli)
-- [ClosedXML](https://github.com/ClosedXML/ClosedXML)
-- [CommunityToolkit.Maui](https://github.com/CommunityToolkit/Maui)
-- [dotnet-packaging](https://github.com/quamotion/dotnet-packaging)
-- [EmbedIO](https://github.com/unosquare/embedio)
-- [Fly Gesture Unlock](https://github.com/feiafei27/fly-gesture-unlock)
-- [Gir.Core](https://github.com/gircore/gir.core)
-- [Markdown Guide](https://github.com/mattcone/markdown-guide)
-- [MASA.Blazor](https://github.com/BlazorComponent/MASA.Blazor)
-- [MauiBlazorToolkit](https://github.com/Yu-Core/MauiBlazorToolkit)
-- [maui-linux](https://github.com/MauiGtk/maui-linux)
-- [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore#microsoftdatasqlite)
-- [panzoom](https://github.com/anvaka/panzoom)
-- [Plugin.Maui.Biometric](https://github.com/FreakyAli/Plugin.Maui.Biometric)
-- [Raycoon.Serilog.Sinks.SQLite](https://github.com/RAYCOON/Serilog.Sinks.SQLite)
-- [Serilog](https://github.com/serilog/serilog)
-- [Serilog.Enrichers.Thread](https://github.com/serilog/serilog-enrichers-thread)
-- [Serilog.Extensions.Logging](https://github.com/serilog/serilog-extensions-logging)
-- [Serilog.Sinks.Debug](https://github.com/serilog/serilog-sinks-debug)
-- [snapdom](https://github.com/zumerlab/snapdom)
-- [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw)
-- [SqlSugar](https://github.com/DotNetNext/SqlSugar)
-- [Swiper](https://github.com/nolimits4web/swiper)
-- [Taglib-sharp](https://github.com/mono/taglib-sharp)
-- [WebDavClient](https://github.com/skazantsev/WebDavClient)
-- [wc-waterfall](https://github.com/huodoushigemi/wc-flow-layout)
-- [Vditor](https://github.com/Vanessa219/vditor)
-
-## ☕Sponsor
-The development of the project cannot do without your support. Please have a cup of coffee with the developers☕
-
-<img src="./res/sponsor/sponsor.png" width=300>
+Upstream copyright belongs to Yu-Core and contributors; modifications copyright benyichan. See [NOTICE.md](./NOTICE.md).

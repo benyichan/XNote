@@ -12,9 +12,9 @@ namespace SwashbucklerDiary.Rcl.Services
 
         protected int updateCount;
 
-        protected const string LatestVersionApiUrl = "https://api.github.com/repos/Yu-Core/SwashbucklerDiary/releases/latest";
+        protected const string LatestVersionApiUrl = "";
 
-        protected const string zh_CNLatestVersionApiUrl = "https://gitee.com/api/v5/repos/Yu-core/SwashbucklerDiary/releases/latest";
+        protected const string zh_CNLatestVersionApiUrl = "";
 
         protected readonly IDiaryService _diaryService;
 
@@ -88,22 +88,8 @@ namespace SwashbucklerDiary.Rcl.Services
 
         public async Task<Release?> GetLastReleaseAsync()
         {
-            var url = _i18n.Culture.Name == "zh-CN"
-                ? zh_CNLatestVersionApiUrl
-                : LatestVersionApiUrl;
-            var release = await HttpClient.GetFromJsonAsync<Release>(url).ConfigureAwait(false);
-            if (release is null || release.Tag_Name is null)
-            {
-                throw new Exception("Tag format error");
-            }
-
-            var latestVersion = new Version(release.Tag_Name.TrimStart('v'));
-            var currentVersion = new Version(_versionTracking.CurrentVersion);
-            if (latestVersion > currentVersion)
-            {
-                return release;
-            }
-
+            // XNote fork：暂无自有发布渠道，不检查上游仓库更新（避免误导向原版 Release）
+            await Task.CompletedTask;
             return null;
         }
 

@@ -1,17 +1,23 @@
-# Nutzungsvereinbarung
+# User Agreement
 
-_Yu-Core_ (im Folgenden als "Wir" bezeichnet) stellt dem Nutzer (im Folgenden als "Sie" bezeichnet) unter dieser Vereinbarung den Dienst _Swashbuckler Diary_ bereit. Diese Vereinbarung ist rechtlich bindend für Sie und für uns.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Funktionen dieses Dienstes
-Sie können diesen Dienst nutzen, um Tagebuch zu führen.
+#### 1. Features
 
-#### 2. Haftungsumfang und -einschränkungen
-Die mit diesem Dienst erzielten Ergebnisse dienen nur als Referenz. Maßgeblich ist die tatsächliche Situation.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. Privatsphärenschutz
-Wir legen großen Wert auf den Schutz Ihrer Privatsphäre. Ihre persönlichen Daten werden gemäß der Datenschutzrichtlinie geschützt und geregelt. Details entnehmen Sie bitte der Datenschutzrichtlinie.
+#### 2. Data and Privacy
 
-#### 4. Weitere Bestimmungen
-4.1 Die Überschriften aller Bestimmungen dieser Vereinbarung dienen lediglich der besseren Lesbarkeit und haben keine eigenständige Bedeutung. Sie können nicht als Grundlage für die Auslegung dieser Vereinbarung herangezogen werden.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 Die verbleibenden Bestimmungen dieser Vereinbarung bleiben unabhängig vom Grund der teilweisen Ungültigkeit oder Undurchsetzbarkeit einzelner Bestimmungen wirksam und bindend für beide Parteien.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

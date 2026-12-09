@@ -1,0 +1,38 @@
+@namespace SwashbucklerDiary.Rcl.Components
+@inherits CardComponentBase<DiaryModel>
+
+<MCard Class="otd-card"
+       Elevation="0"
+       Ripple="false"
+       Rounded="@("lg")"
+       OnClick="HandleOnClick">
+    <div class="otd-card__head d-flex align-center">
+        <span class="otd-card__time">@Value.CreateTime.ToString("HH:mm")</span>
+        <MSpacer></MSpacer>
+        @if (!string.IsNullOrEmpty(weatherIcon))
+        {
+            <MIcon Class="me-1" Style="font-size:16px;">@weatherIcon</MIcon>
+        }
+        @if (!string.IsNullOrEmpty(moodIcon))
+        {
+            <MIcon Style="font-size:16px;">@moodIcon</MIcon>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(title))
+    {
+        <div class="otd-card__title">@title</div>
+    }
+
+    <div class="otd-card__content">@text</div>
+
+    @if (Value.Tags is not null && Value.Tags.Count > 0)
+    {
+        <div class="otd-card__tags">
+            @foreach (var item in Value.Tags.Take(3))
+            {
+                <span class="otd-card__tag">@($"#{item.Name}")</span>
+            }
+        </div>
+    }
+</MCard>

@@ -14,7 +14,7 @@ namespace SwashbucklerDiary.Maui
 #pragma warning disable CA1416
     [IntentFilter([Intent.ActionView],
         Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
-        DataSchemes = [SchemeConstants.SwashbucklerDiary, SchemeConstants.XiaKeRiJi])]
+        DataSchemes = [SchemeConstants.XNote])]
     [IntentFilter([Intent.ActionSend],
         Categories = [Intent.CategoryDefault],
         DataMimeType = "text/plain")]

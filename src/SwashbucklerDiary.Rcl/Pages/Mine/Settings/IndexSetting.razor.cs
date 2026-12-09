@@ -8,10 +8,13 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool date;
 
+        private bool onThisDay;
+
         protected override void ReadSettings()
         {
             welcomText = SettingService.Get(s => s.WelcomeText);
             date = SettingService.Get(s => s.IndexDate);
+            onThisDay = SettingService.Get(s => s.OnThisDayHomeCard);
         }
     }
 }

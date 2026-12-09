@@ -20,11 +20,6 @@
     "Url": "https://github.com/Blazored/LocalStorage/blob/main/LICENSE"
   },
   {
-    "Name": "AspNetCore.Components.WebView.Gtk",
-    "License": "MIT license",
-    "Url": "https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk/blob/main/LICENSE.txt"
-  },
-  {
     "Name": "Brotli",
     "License": "MIT license",
     "Url": "https://github.com/google/brotli/blob/master/LICENSE"
@@ -68,11 +63,6 @@
     "Name": "MASA.Blazor",
     "License": "MIT license",
     "Url": "https://github.com/BlazorComponent/MASA.Blazor/blob/main/LICENSE"
-  },
-  {
-    "Name": "MauiBlazorToolkit",
-    "License": "MIT license",
-    "Url": "https://github.com/Yu-Core/MauiBlazorToolkit/blob/master/LICENSE"
   },
   {
     "Name": "maui-linux",

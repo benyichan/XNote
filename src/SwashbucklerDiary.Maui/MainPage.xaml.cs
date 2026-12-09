@@ -62,7 +62,7 @@ namespace SwashbucklerDiary.Maui
                     args = _appLifecycle.ActivationArguments = new()
                     {
                         Kind = AppActivationKind.Scheme,
-                        Data = $"{SchemeConstants.SwashbucklerDiary}://write"
+                        Data = $"{SchemeConstants.XNote}://write"
                     };
                 }
             }

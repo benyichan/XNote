@@ -39,7 +39,7 @@ namespace SwashbucklerDiary.Maui
             window.Resumed += (s, e) => _appLifecycle.NotifyResumed();
             window.Stopped += (s, e) => _appLifecycle.NotifyStopped();
             window.Created += WindowCreated;
-            window.Title = _i18n.T("Swashbuckler Diary");
+            window.Title = _i18n.T("XNote");
             _i18n.CultureChanged += (_, _) => SetTitle();
 
             return window;
@@ -83,7 +83,7 @@ namespace SwashbucklerDiary.Maui
         {
             if (Windows.Count > 0)
             {
-                Windows[0].Title = _i18n.T("Swashbuckler Diary");
+                Windows[0].Title = _i18n.T("XNote");
             }
 
 #if WINDOWS

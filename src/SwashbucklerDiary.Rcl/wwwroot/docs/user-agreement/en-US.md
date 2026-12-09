@@ -1,21 +1,23 @@
-﻿# User Agreement
+# User Agreement
 
-_Yu-Core_(hereinafter referred to as "We") provides to the User (hereinafter referred to as "You") under this Agreement _Swashbuckler Diary_ Service. This Agreement is legally binding on you and on us.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Functions of this service
+#### 1. Features
 
-You can use this service to keep a diary.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 2. Scope and limitations of liability
+#### 2. Data and Privacy
 
-The results you get using this service are for reference only. The actual situation is official.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-#### 3. Privacy protection
+#### 3. Intellectual Property
 
-We value the protection of your privacy. Your personal privacy information will be protected and regulated in accordance with the Privacy Policy. Please refer to the Privacy Policy for details.
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
 
-#### 4, Other Terms
+#### 4. Disclaimer
 
-4.1 The title of all the terms of this Agreement is for ease of reading only and has no actual meaning in itself and cannot be used as a basis for the interpretation of the meaning of this Agreement.
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
 
-4.2 The remaining provisions of this Agreement shall remain valid and binding upon both parties, regardless of the reason for which the provisions of this Agreement are partially invalid or unenforceable.
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

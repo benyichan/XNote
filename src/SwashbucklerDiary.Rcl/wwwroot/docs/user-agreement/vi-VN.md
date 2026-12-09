@@ -1,17 +1,23 @@
-# Thỏa thuận Người dùng
+# User Agreement
 
-_Yu-Core_ (sau đây gọi là "Chúng tôi") cung cấp cho Người dùng (sau đây gọi là "Bạn") Dịch vụ _Swashbuckler Diary_ theo Thỏa thuận này. Thỏa thuận này có hiệu lực ràng buộc pháp lý đối với Bạn và Chúng tôi.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Chức năng của dịch vụ
-Bạn có thể sử dụng dịch vụ này để ghi nhật ký.
+#### 1. Features
 
-#### 2. Phạm vi và giới hạn trách nhiệm
-Kết quả bạn nhận được khi sử dụng dịch vụ này chỉ mang tính chất tham khảo. Tình hình thực tế là chính thức.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. Bảo vệ quyền riêng tư
-Chúng tôi coi trọng việc bảo vệ quyền riêng tư của Bạn. Thông tin cá nhân của Bạn sẽ được bảo vệ và quy định theo Chính sách Bảo mật. Vui lòng tham khảo Chính sách Bảo mật để biết chi tiết.
+#### 2. Data and Privacy
 
-#### 4. Các Điều khoản Khác
-4.1 Tiêu đề của tất cả điều khoản trong Thỏa thuận này chỉ nhằm mục đích dễ đọc, không có ý nghĩa thực tế và không thể được sử dụng làm cơ sở để giải thích nội dung của Thỏa thuận này.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 Các điều khoản còn lại của Thỏa thuận này vẫn có hiệu lực và ràng buộc đối với cả hai bên, bất kể lý do khiến bất kỳ điều khoản nào của Thỏa thuận này bị vô hiệu một phần hoặc không thể thực thi.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

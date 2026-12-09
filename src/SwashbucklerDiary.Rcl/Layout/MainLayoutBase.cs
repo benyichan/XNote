@@ -67,6 +67,9 @@ namespace SwashbucklerDiary.Rcl.Layout
         protected IAppLockService AppLockService { get; set; } = default!;
 
         [Inject]
+        protected IOnThisDayReminder OnThisDayReminder { get; set; } = default!;
+
+        [Inject]
         protected ILogger<MainLayoutBase> Logger { get; set; } = default!;
 
         public void Dispose()
@@ -128,10 +131,30 @@ namespace SwashbucklerDiary.Rcl.Layout
             await DialogNotificationAsync();
         }
 
+        protected bool paletteApplied;
+
         protected virtual async Task InitConfigAsync()
         {
             await GlobalConfiguration.InitializeAsync();
             afterInitConfig = true;
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+
+            // 文字配色依赖 JS interop，必须等 WebView JS 环境就绪（Release AOT 下 OnInitializedAsync 阶段调用会静默失败）
+            if (firstRender && !paletteApplied)
+            {
+                paletteApplied = true;
+                var palette = SettingService.Get(it => it.TextColorPalette);
+                await UpdateBodyPaletteClass(palette);
+
+                // 每次运行刷新某年今日每日检查闹钟（内部会按设置开关决定安排或取消）
+                OnThisDayReminder.EnsureScheduled();
+                // 兜底：部分国产 ROM 冻结后台进程会跳过闹钟广播，App 启动时补推当天未推过的提醒
+                OnThisDayReminder.CheckAndNotifyNow();
+            }
         }
 
         protected void HandleLanguageChanged(object? sender, EventArgs e)
@@ -154,8 +177,21 @@ namespace SwashbucklerDiary.Rcl.Layout
         {
             // When html lang is not English, the vertical position of Chinese characters and icons cannot be aligned
             //await JSRuntime.EvaluateJavascript($"document.documentElement.lang = '{cultureInfo.Name}';");
-            await JSRuntime.EvaluateJavascript($"document.title = '{I18n.T("Swashbuckler Diary")}';");
+            await JSRuntime.EvaluateJavascript($"document.title = '{I18n.T("XNote")}';");
             await JSRuntime.EvaluateJavascript($"document.dir = '{(MasaBlazor.RTL ? "rtl" : "ltr")}';");
+        }
+
+        protected async Task UpdateBodyPaletteClass(string palette)
+        {
+            if (string.IsNullOrWhiteSpace(palette))
+            {
+                return;
+            }
+
+            // 文字配色方案：body 根类驱动全局 Markdown 特殊格式着色（阅读页/卡片与图片分享导出一致）
+            await JSRuntime.EvaluateJavascript(
+                $"document.body.classList.remove('xnote-palette-teal','xnote-palette-indigo','xnote-palette-amber');" +
+                $"document.body.classList.add('xnote-palette-{palette}');");
         }
 
         protected void HandleSettingsChanged()
@@ -167,6 +203,9 @@ namespace SwashbucklerDiary.Rcl.Layout
 
                 var language = SettingService.Get(it => it.Language);
                 I18n.SetCulture(new(language));
+
+                var palette = SettingService.Get(it => it.TextColorPalette);
+                _ = UpdateBodyPaletteClass(palette);
             });
         }
 

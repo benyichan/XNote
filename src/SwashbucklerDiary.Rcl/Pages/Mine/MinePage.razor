@@ -28,7 +28,7 @@
                         <MListItemContent>
                             <MListItemTitle Class="text-h6 font-weight-bold">
                                 <wc-auto-scroll-text>
-                                    @(userName ?? I18n.T("Swashbuckler Diary"))
+                                    @(userName ?? I18n.T("XNote"))
                                 </wc-auto-scroll-text>
                             </MListItemTitle>
                             <MListItemSubtitle>
@@ -197,11 +197,6 @@
              TItemValue="Shared.Theme"
              Items="themeItems">
 </RadioDialog>
-
-<MultiSizeListDialog @bind-Visible="showFeedback"
-                     Title="@(I18n.T("Contact information"))"
-                     DynamicListItems="FeedbackTypes">
-</MultiSizeListDialog>
 
 <PreviewImageDialog @bind-Visible="showPreviewImage"
                     Src="@avatarResourceInfo?.Url">

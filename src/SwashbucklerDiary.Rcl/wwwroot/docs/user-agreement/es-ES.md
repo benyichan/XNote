@@ -1,17 +1,23 @@
-# Acuerdo de Usuario
+# User Agreement
 
-_Yu-Core_ (en adelante "Nosotros") proporciona al Usuario (en adelante "Usted") bajo este Acuerdo el Servicio _Swashbuckler Diary_. Este Acuerdo es legalmente vinculante para usted y para nosotros.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Funciones de este servicio
-Puede utilizar este servicio para llevar un diario.
+#### 1. Features
 
-#### 2. Alcance y limitaciones de responsabilidad
-Los resultados obtenidos mediante este servicio son solo de referencia. La situación real es la oficial.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. Protección de privacidad
-Valoramos la protección de su privacidad. Su información personal será protegida y regulada de acuerdo con la Política de Privacidad. Consulte la Política de Privacidad para más detalles.
+#### 2. Data and Privacy
 
-#### 4. Otras Condiciones
-4.1 El título de todos los términos de este Acuerdo es solo para facilitar la lectura y no tiene significado real por sí mismo, ni puede utilizarse como base para interpretar el significado de este Acuerdo.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 Las disposiciones restantes de este Acuerdo seguirán siendo válidas y vinculantes para ambas partes, independientemente de la razón por la cual alguna disposición de este Acuerdo sea parcialmente inválida o inaplicable.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

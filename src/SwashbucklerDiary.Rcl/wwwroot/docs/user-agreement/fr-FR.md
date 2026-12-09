@@ -1,17 +1,23 @@
-# Accord Utilisateur
+# User Agreement
 
-_Yu-Core_ (ci-après dénommé "Nous") fournit à l'Utilisateur (ci-après dénommé "Vous") dans le cadre du présent Accord le Service _Swashbuckler Diary_. Cet Accord est légalement contraignant pour vous et pour nous.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Fonctions de ce service
-Vous pouvez utiliser ce service pour tenir un journal.
+#### 1. Features
 
-#### 2. Étendue et limitations de responsabilité
-Les résultats obtenus avec ce service sont fournis à titre indicatif uniquement. La situation réelle fait foi.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. Protection de la vie privée
-Nous attachons une grande importance à la protection de votre vie privée. Vos informations personnelles seront protégées et réglementées conformément à la Politique de Confidentialité. Veuillez vous référer à la Politique de Confidentialité pour plus de détails.
+#### 2. Data and Privacy
 
-#### 4. Autres Conditions
-4.1 Le titre de toutes les clauses du présent Accord est uniquement destiné à faciliter la lecture et n'a aucune signification réelle en soi. Il ne peut être utilisé comme base pour interpréter le sens du présent Accord.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 Les dispositions restantes du présent Accord demeureront valables et contraignantes pour les deux parties, quelle que soit la raison pour laquelle une disposition du présent Accord est partiellement invalide ou inapplicable.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

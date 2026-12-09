@@ -1,17 +1,23 @@
-# Acordo do Usuário
+# User Agreement
 
-_Yu-Core_ (doravante denominado "Nós") fornece ao Usuário (doravante denominado "Você") sob este Acordo o Serviço _Swashbuckler Diary_. Este Acordo é legalmente vinculativo para você e para nós.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Funcionalidades deste serviço
-Você pode usar este serviço para manter um diário.
+#### 1. Features
 
-#### 2. Escopo e limitações de responsabilidade
-Os resultados obtidos usando este serviço são apenas para referência. A situação real é a oficial.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. Proteção de privacidade
-Valorizamos a proteção de sua privacidade. Suas informações pessoais serão protegidas e regulamentadas de acordo com a Política de Privacidade. Consulte a Política de Privacidade para detalhes.
+#### 2. Data and Privacy
 
-#### 4. Outros Termos
-4.1 O título de todos os termos deste Acordo é apenas para facilitar a leitura e não possui significado real por si só, não podendo ser usado como base para interpretação deste Acordo.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 As disposições restantes deste Acordo permanecerão válidas e vinculantes para ambas as partes, independentemente do motivo pelo qual alguma disposição deste Acordo seja parcialmente inválida ou inexequível.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

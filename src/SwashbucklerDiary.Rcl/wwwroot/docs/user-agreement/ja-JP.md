@@ -1,17 +1,23 @@
-# 利用規約
+# User Agreement
 
-_Yu-Core_（以下「当方」といいます）は、本規約に基づきユーザー（以下「利用者」といいます）に_Swashbuckler Diary_サービス（以下「本サービス」）を提供します。本規約は利用者と当方の双方に対して法的拘束力を持ちます。
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. 本サービスの機能
-利用者は本サービスを使用して日記を記録することができます。
+#### 1. Features
 
-#### 2. 責任の範囲と制限
-本サービスを使用して得られた結果はあくまで参考情報です。実際の状況が公式なものとなります。
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. プライバシー保護
-当方は利用者のプライバシー保護を重視しています。個人情報は「プライバシーポリシー」に従い保護・管理されます。詳細はプライバシーポリシーをご参照ください。
+#### 2. Data and Privacy
 
-#### 4. その他の条項
-4.1 本規約の各条項の見出しは読みやすさのためのみに付されたものであり、それ自体には実質的な意味を持たず、本規約の解釈根拠として利用することはできません。
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 本規約のいずれかの条項が一部無効または執行不能となった場合でも、その理由の如何にかかわらず、本規約の残存条項は有効かつ双方を拘束するものとします。
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.
