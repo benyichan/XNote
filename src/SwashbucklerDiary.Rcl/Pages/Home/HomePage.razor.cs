@@ -11,6 +11,10 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool showDate;
 
+        private bool showOnThisDay;
+
+        private List<DiaryModel> onThisDayDiaries = [];
+
         private bool showAddTag;
 
         private StringNumber tab = 0;
@@ -32,6 +36,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             showWelcomeText = SettingService.Get(s => s.WelcomeText);
             showDate = SettingService.Get(s => s.IndexDate);
+            showOnThisDay = SettingService.Get(s => s.OnThisDayHomeCard);
         }
 
         protected override async Task UpdateDiariesAsync()
@@ -39,6 +44,14 @@ namespace SwashbucklerDiary.Rcl.Pages
             await base.UpdateDiariesAsync();
 
             templates = await DiaryService.QueryTemplatesAsync();
+
+            var now = DateTime.Now;
+            onThisDayDiaries = [.. Diaries
+                .Where(it => it.CreateTime.Month == now.Month
+                    && it.CreateTime.Day == now.Day
+                    && it.CreateTime.Year < now.Year)
+                .OrderByDescending(it => it.CreateTime.Year)
+                .Take(10)];
         }
 
         private string? SwiperActiveItemSelector

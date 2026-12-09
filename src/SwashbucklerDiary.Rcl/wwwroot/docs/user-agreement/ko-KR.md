@@ -1,17 +1,23 @@
-# 이용자 약관
+# User Agreement
 
-_Yu-Core_(이하 "당사")는 본 약관에 따라 이용자(이하 "귀하")에게 _Swashbuckler Diary_ 서비스(이하 "본 서비스")를 제공합니다. 본 약관은 귀하와 당사에게 법적 구속력을 갖습니다.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. 서비스 기능
-귀하는 본 서비스를 사용하여 일기를 작성할 수 있습니다.
+#### 1. Features
 
-#### 2. 책임 범위 및 제한
-본 서비스 사용을 통해 얻은 결과는 참고용입니다. 실제 상황이 공식적으로 인정됩니다.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. 개인정보 보호
-당사는 귀하의 개인정보 보호를 중시합니다. 귀하의 개인정보는 "개인정보 처리방침"에 따라 보호 및 규정됩니다. 자세한 내용은 개인정보 처리방침을 참조하십시오.
+#### 2. Data and Privacy
 
-#### 4. 기타 약관
-4.1 본 약관의 모든 조항의 제목은 가독성 향상을 위한 것으로 그 자체로는 실제 의미를 가지지 않으며, 본 약관의 해석 근거로 사용될 수 없습니다.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 본 약관의 일부 조항이 어떠한 이유로 부분적으로 무효 또는 집행 불가능하게 되더라도, 잔여 조항은 유효하며 당사자 간 구속력을 유지합니다.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

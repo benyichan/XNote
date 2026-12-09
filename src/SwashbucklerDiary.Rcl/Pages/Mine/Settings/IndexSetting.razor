@@ -42,6 +42,22 @@
                     </SettingSwitch>
                 </MListItemAction>
             </MListItem>
+            <MDivider Class="mx-5"></MDivider>
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        history_edu
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("On this day"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="onThisDay"
+                                   SettingKey="@nameof(Setting.OnThisDayHomeCard)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
         </MList>
     </MCard>
 </ScrollContainer>

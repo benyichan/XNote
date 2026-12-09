@@ -1,181 +1,81 @@
-<h1 align="center">侠客日记</h1>
+# XNote
 
-<div align="center">
+一个开源、跨平台的本地日记应用。**XNote 是基于 [侠客日记（SwashbucklerDiary）](https://github.com/Yu-Core/SwashbucklerDiary) v1.31.5 的二次开发版本**，由 benyichan 修改并公开源码。
 
-[English](./README.en-US.md) | 简体中文
+> 简体中文 | [English](./README.en-US.md)
 
-「 侠客日记 」是一个开源、跨平台的本地日记APP。
+---
 
-不是所有日记都叫流水账，这本是侠客的秘籍！记录生活点滴，书写你的江湖传说。
+## ⚖️ 开源协议与上游声明（请先阅读）
 
-![GitHub Repo size](https://img.shields.io/github/repo-size/Yu-Core/SwashbucklerDiary?style=flat-square&color=FF5722)
-[![GitHub license](https://img.shields.io/github/license/Yu-Core/SwashbucklerDiary?style=flat-square)](LICENSE)
-[![GitHub Star](https://img.shields.io/github/stars/Yu-Core/SwashbucklerDiary?style=flat-square&color=FFEE58)](https://github.com/Yu-Core/SwashbucklerDiary/stargazers)
-![Release Download](https://img.shields.io/github/downloads/Yu-Core/SwashbucklerDiary/total?style=flat-square)
-[![Release Version](https://img.shields.io/github/v/release/Yu-Core/SwashbucklerDiary?style=flat-square&color=3cb371)](https://github.com/Yu-Core/SwashbucklerDiary/releases/latest)
-<a href="https://hellogithub.com/repository/f4e1065b09114738915da27ef18ba09b" target="_blank"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=f4e1065b09114738915da27ef18ba09b&claim_uid=jhAc53UNagbM7I9&theme=small" alt="Featured｜HelloGitHub" /></a>
-[![NET 10.0](https://img.shields.io/badge/dotnet-10.0-purple.svg?style=flat-square&color=512bd4)](https://learn.microsoft.com/zh-cn/dotnet/core/whats-new/dotnet-10)
+本仓库遵守上游许可证，**完整源码公开**，不附加任何额外限制。
 
-</div>
+| 项目 | 说明 |
+| --- | --- |
+| 本项目许可证 | **GNU Affero General Public License v3.0（AGPL-3.0）**，与上游一致。全文见 [LICENSE.txt](./LICENSE.txt) |
+| 上游项目 | **Yu-Core/SwashbucklerDiary（侠客日记）** v1.31.5，<https://github.com/Yu-Core/SwashbucklerDiary> |
+| 上游许可证 | AGPL-3.0；上游原始代码与版权归原作者所有，本仓库完整保留其版权声明与许可证文本 |
+| 修改事实 | 本仓库是**修改版本**，依据 AGPL-3.0 第 5 节在此显著声明；修改内容见下文「相对上游的修改」 |
+| 修改者 | benyichan（2026-12-08 起） |
+| 完整源码 | 本仓库即修改后的完整对应源码，未剔除任何源文件、未做闭源分发 |
+| 第 13 节义务 | 若将修改后的 XNote 用于通过网络向公众提供服务，须向服务使用者提供该修改版的完整源码（AGPL-3.0 §13） |
 
-## 🔗 在线预览
-[在线演示地址（GitHub Pages）](https://yu-core.github.io/SwashbucklerDiary/)
+补充说明：
 
-## 🛠️ 主要技术栈
-- [Blazor Hybrid](https://learn.microsoft.com/aspnet/core/blazor/hybrid/)
-- [Blazor Server](https://learn.microsoft.com/aspnet/core/blazor/hosting-models#blazor-server)
-- [Blazor WebAssembly](https://learn.microsoft.com/aspnet/core/blazor/hosting-models#blazor-webassembly)
-- [Gir.Core](https://gircore.github.io/)
-- [Masa Blazor](https://docs.masastack.com/blazor/introduction/why-masa-blazor)
-- [MAUI](https://learn.microsoft.com/dotnet/maui/)
-- [Serilog](https://serilog.net/)
-- [SqlSugar](https://www.donet5.com/Home/Doc) 
-- [Vditor](https://b3log.org/vditor/) 
+- 上游原始 README 已**逐字归档**为 [UPSTREAM.md](./UPSTREAM.md) 与 [UPSTREAM.en-US.md](./UPSTREAM.en-US.md)，仅用于来源与版权声明留存，不代表 XNote 的功能或下载渠道。
+- `SwashbucklerDiary` 在代码中主要作为命名空间、项目名与技术标识符保留（改动会破坏编译与兼容性），**不是 XNote 面向用户的品牌名称**。
+- 「侠客日记 / SwashbucklerDiary」名称及相关权利归上游作者；XNote 为本项目名称。本项目未主张任何上游商标授权，仅依 AGPL-3.0 使用其源代码。
+- 依据协议第 4、5、6 节，用户可以复制、修改、再分发本软件，前提是遵守 AGPL-3.0 全部条款，包括保持同协议授权与提供源码。
 
-## 🚀 下载渠道
-- [![Microsoft 应用商店](https://get.microsoft.com/images/zh-cn%20dark.svg)](https://apps.microsoft.com/store/detail/9P6PBVBF466L?launch=true&mode=full)
-- [GitHub 发行版](https://github.com/Yu-Core/SwashbucklerDiary/releases)
-- [123云盘](https://www.123912.com/s/eVjxjv-IfnX)
-- [中国移动云盘](https://yun.139.com/shareweb/#/w/i/2u8omYzvLhqdo) (提取码:3dgn)
-- [百度手机助手](https://shouji.baidu.com/detail/5000042660?source=appbaidu)
-- [豌豆荚](https://www.wandoujia.com/apps/8369224)
-- [酷安](https://www.coolapk.com/apk/937401)
-- [应用宝](https://sj.qq.com/appdetail/com.yucore.swashbucklerdiary)
-- [华为应用市场](https://appgallery.huawei.com/app/C107898911)
+---
 
-## ⬇️ [下载指南](./doc/download-guide.md)
-详见 [./download-guide.md](./download-guide.md) 
+## 相对上游的修改
 
-## ✨ 特点
-* 极简风格的UI设计
-* Markdown即时渲染
-* 跨平台（Android，Windows，macOS，Web，Linux）
-* 多尺寸响应式的界面布局
-* 所有数据存储本地，无需联网
-* 隐私模式，守护你的秘密日记
-* 支持图片、音频、视频
-* 支持数学公式、脑图、图表、流程图、甘特图、时序图、五线谱
-* 支持多种语言
-* 支持深色模式
-* 标签分类展示
-* 天气、心情、位置
-* 导出多种格式文件
-* 支持文字、图片分享
-* 支持webdav备份
-* 同一局域网下同步传输
+1. **品牌与身份**：应用名改为 XNote；Android 包名改为 `com.benyi.xnote`（debug 为 `com.benyi.xnote.debug`），可与官方版共存；URL Scheme 仅注册 `xnote://`（旧 scheme 保留应用内识别以兼容老日记里的引用链接）；图标、启动图、默认头像与签名为 XNote 自有素材。
+2. **移除上游入口**：关闭上游更新检查（不指向原版 Release）；关于页移除原作者 ICP 备案号、商店好评与赞助入口；移除原作者联系方式与赞助收款码；用户协议与隐私政策按 XNote 实际（纯本地、零收集）重写。
+3. **图片分享重做**：阅读页「分享 → 图片分享」改为预览对话框，可实时切换 6 套主题（极简 / 便签 / 档案 / 信笺 / 画廊 / 墨夜）、独立控制日期、天气心情地点、标签与落款的显示；新增 3 种文字配色（青绿 / 靛蓝 / 琥珀）并同步作用于阅读页；snapdom 2x 高清导出，支持保存到本地与系统分享，文件名 `XNote_yyyyMMdd_HHmmss.png`。
+4. **某年今日**：新增 `/onThisDay` 页面，聚合往年同月同日日记，按年份倒序分组、瀑布流布局；首页提供横滑轻画廊卡片（无数据自动隐藏）；日历页与设置页提供入口与开关。
+5. **某年今日提醒**：每天 09:00 本地推送「N 年前，共 X 篇日记」，点击直达页面；当日只推一次，无往年日记不推；含国产 ROM 后台冻结兜底与开机重排，可在设置中关闭。
+6. **多语言**：新增界面文本与上述功能的语言键，覆盖 12 种语言。
 
-## 🧩 截图
-<table>
-    <tr>
-        <td><img src="./res/screenshots/Windows(1).png"/></td>
-        <td><img src="./res/screenshots/Windows(2).png"/></td>
-    </tr>
-    <tr>
-        <td><img src="./res/screenshots/Windows(3).png"/></td>
-        <td><img src="./res/screenshots/Windows(4).png"/></td>
-    </tr>
- </table>
+---
 
- <table>
-    <tr>
-        <td><img src="./res/screenshots/Android(1).png"/></td>
-        <td><img src="./res/screenshots/Android(2).png"/></td>
-        <td><img src="./res/screenshots/Android(3).png"/></td>
-        <td><img src="./res/screenshots/Android(4).png"/></td>
-    </tr>
- </table>
+## 功能
 
-## 🖥 支持的平台
-- Windows (Windows 11和Windows 10版本 1809 或更高版本)
-- Android (Android 8.0 (API 26) 或更高版本)
-- ~~iOS (iOS 14 或更高版本) (虚拟机可运行，物理机未经测试)~~
-- macOS (macOS 12 或更高版本)
-- Web
-- Linux
+沿用上游的本地优先体验：Markdown 即时渲染、数据全部存储在本地、隐私模式、图片/音频/视频、公式与图表、标签与天气心情位置、多格式导出、WebDAV 备份、局域网同步。XNote 在此基础上增加了上述图片分享与「某年今日」能力。
 
-## 🌏️ 支持的语言
-| 代码    | 语言             | 查看                                                             |
-| ------- | ---------------- | ---------------------------------------------------------------- |
-| ar-EG   | 阿拉伯语（埃及）   | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ar-EG.json)      |
-| de-DE   | 德语             | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/de-DE.json)      |
-| en-US   | 英语（美国）       | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/en-US.json)      |
-| es-ES   | 西班牙语（西班牙） | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/es-ES.json)      |
-| fr-FR   | 法语（法国）       | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/fr-FR.json)      |
-| ja-JP   | 日语             | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ja-JP.json)      |
-| ko-KR   | 朝鲜语/韩语        | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ko-KR.json)      |
-| pt-BR   | 葡萄牙语（巴西）   | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/pt-BR.json)      |
-| ru-RU   | 俄语              | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/ru-RU.json)      |
-| vi-VN   | 越南语            | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/vi-VN.json)      |
-| zh-CN   | 中文（简体）       | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/zh-CN.json)      |
-| zh-TW   | 中文（繁体）       | [查看](./src/SwashbucklerDiary.Rcl/wwwroot/i18n/zh-TW.json)      |
+- 支持平台：Android 8.0（API 26）+、Windows 10 1809+、macOS 12+、Web、Linux（iOS 未实测，沿用上游标注）。
+- 支持语言：ar-EG、de-DE、en-US、es-ES、fr-FR、ja-JP、ko-KR、pt-BR、ru-RU、vi-VN、zh-CN、zh-TW。
 
-## ⌨️ 开发环境
-[Visual Studio 2026](https://learn.microsoft.com/visualstudio/install/install-visual-studio?view=visualstudio)
+---
 
-- 系统要求
+## 技术栈与源码结构
 
-    - Windows 10 版本 1909 或更高版本：家庭版、专业版、教育版和企业版。
+沿用上游架构：.NET 10 / C# / Blazor Hybrid + MAUI（Android）、Blazor WebAssembly、Gir.Core、Masa.Blazor、Vditor、SqlSugar、Serilog。
 
-- 工作负荷
+仓库根目录提供多个解决方案文件：
 
-    - Web 和云
-        - ASP.NET 和 Web 开发
-    - 桌面应用和移动应用
-        - 使用 .NET 的移动开发 / .NET Multi-platform App UI 开发
-        - .NET 桌面开发
-     
-[Visual Studio Code](https://code.visualstudio.com/docs)
+- `SwashbucklerDiary.Maui.slnx` — MAUI 应用（Android 等平台）
+- `SwashbucklerDiary.WebAssembly.slnx` — WebAssembly 版
+- `SwashbucklerDiary.Gtk.slnx` — GTK 桌面版
+- `SwashbucklerDiary.Server.slnx` — Server 版
+- `src/SwashbucklerDiary.Rcl/` — 共享 Razor 组件库（XNote 主要改动所在）
 
-- 基础环境
- 
-    - [.Net 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-    - [libwebkitgtk-6.0-4（可选）](https://packages.ubuntu.com/jammy/libwebkitgtk-6.0-4) (For develop Linux)
-    - [OpenJDK 17（可选）](https://learn.microsoft.com/zh-cn/java/openjdk/download#openjdk-17) (For develop Android)
-    - [Xcode（可选）](https://developer.apple.com/xcode) (For develop macOS)
+构建需 .NET 10 SDK 与对应工作负载（移动开发 / wasm-tools 等），打开上述 `.slnx` 构建即可；上游环境说明见 [UPSTREAM.md](./UPSTREAM.md)，项目结构见 [directory-structure.md](./directory-structure.md)。
 
-- 扩展
+---
 
-    - [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
-    - [.NET MAUI](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.dotnet-maui)
+## 已知事项
 
-## 🏗️ [项目结构](./directory-structure.md)
-详见 [./directory-structure.md](./directory-structure.md)  
+- **依赖告警（上游既有，本轮未修改）**：MySqlConnector 2.2.5（中危）、SQLitePCLRaw.lib.e_sqlite3 2.1.11（高危）。XNote 本地 SQLite 实际使用 `bundle_green` 驱动，升级前请自行评估。
+- **APK 签名**：已交付 APK 使用本机 debug 密钥签名，仅用于验证与自安装，不代表发布级签名。
+- **CI 配置**：`.github/workflows/` 为上游遗留 workflow，尚未针对 XNote 适配；Fork 后如需自动构建请自行修改。
+- 新功能已在 WebAssembly 版经真实浏览器（Playwright）验证；Android 真机验收仍以使用者实测为准。
 
-## 🙏 感谢以下开源项目
-- [.NET MAUI](https://github.com/dotnet/maui)
-- [ASP.NET Core](https://github.com/dotnet/aspnetcore)
-- [betterSearch](https://github.com/jayZOU/betterSearch)
-- [Blazored LocalStorage](https://github.com/Blazored/LocalStorage)
-- [AspNetCore.Components.WebView.Gtk](https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk)
-- [Brotli](https://github.com/google/brotli)
-- [ClosedXML](https://github.com/ClosedXML/ClosedXML)
-- [CommunityToolkit.Maui](https://github.com/CommunityToolkit/Maui)
-- [dotnet-packaging](https://github.com/quamotion/dotnet-packaging)
-- [EmbedIO](https://github.com/unosquare/embedio)
-- [Fly Gesture Unlock](https://github.com/feiafei27/fly-gesture-unlock)
-- [Gir.Core](https://github.com/gircore/gir.core)
-- [Markdown Guide](https://github.com/mattcone/markdown-guide)
-- [MASA.Blazor](https://github.com/BlazorComponent/MASA.Blazor)
-- [MauiBlazorToolkit](https://github.com/Yu-Core/MauiBlazorToolkit)
-- [maui-linux](https://github.com/MauiGtk/maui-linux)
-- [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore#microsoftdatasqlite)
-- [panzoom](https://github.com/anvaka/panzoom)
-- [Plugin.Maui.Biometric](https://github.com/FreakyAli/Plugin.Maui.Biometric)
-- [Raycoon.Serilog.Sinks.SQLite](https://github.com/RAYCOON/Serilog.Sinks.SQLite)
-- [Serilog](https://github.com/serilog/serilog)
-- [Serilog.Enrichers.Thread](https://github.com/serilog/serilog-enrichers-thread)
-- [Serilog.Extensions.Logging](https://github.com/serilog/serilog-extensions-logging)
-- [Serilog.Sinks.Debug](https://github.com/serilog/serilog-sinks-debug)
-- [snapdom](https://github.com/zumerlab/snapdom)
-- [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw)
-- [SqlSugar](https://github.com/DotNetNext/SqlSugar)
-- [Swiper](https://github.com/nolimits4web/swiper)
-- [Taglib-sharp](https://github.com/mono/taglib-sharp)
-- [WebDavClient](https://github.com/skazantsev/WebDavClient)
-- [wc-waterfall](https://github.com/huodoushigemi/wc-flow-layout)
-- [Vditor](https://github.com/Vanessa219/vditor)
+---
 
-## ☕捐助
-项目的发展离不开你的支持，请作者喝杯咖啡吧☕
+## 许可
 
-<img src="./res/sponsor/sponsor.png" width=300>
+[GNU AGPL-3.0](./LICENSE.txt) © 2007 Free Software Foundation, Inc.
+
+上游版权归 Yu-Core 及原作者所有；修改部分版权归 benyichan。参见 [NOTICE.md](./NOTICE.md)。

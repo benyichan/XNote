@@ -1,0 +1,41 @@
+@namespace SwashbucklerDiary.Rcl.Components
+@inherits MyComponentBase
+
+<div class="otd-home mb-2">
+    @* 唯一入口：标题右侧「查看全部」；卡片本身直接进日记，不放箭头瓦片 *@
+    <div class="otd-home__header d-flex align-center mb-2">
+        <MIcon Small Class="me-1">
+            history_edu
+        </MIcon>
+        <span class="text-subtitle-1 font-weight-bold">
+            @(I18n.T("On this day"))
+        </span>
+        <span class="text--secondary text-caption ms-2">
+            @(CountText)
+        </span>
+        <MSpacer></MSpacer>
+        <MButton Text
+                 Small
+                 Color="primary"
+                 Class="otd-home__more px-1"
+                 OnClick="HandleMore">
+            @(I18n.T("View all"))
+        </MButton>
+    </div>
+
+    <div class="otd-home__strip">
+        @foreach (var item in Value)
+        {
+            <div class="otd-home__item"
+                 @key="item.Id"
+                 @onclick="()=>HandleItemClick(item)">
+                <div class="otd-home__year text-caption">
+                    @(item.CreateTime.Year)
+                </div>
+                <div class="otd-home__content">
+                    @(Excerpt(item))
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,21 +1,23 @@
-# اتفاقية المستخدم
+# User Agreement
 
-تقدم _Yu-Core_ (يشار إليها فيما يلي باسم "نحن") للمستخدم (يشار إليها فيما يلي باسم "أنت") بموجب هذه الاتفاقية خدمة يوميات _Swashbuckler_. هذه الاتفاقية ملزمة قانونيًا لك ولنا.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. وظائف هذه الخدمة
+#### 1. Features
 
-يمكنك استخدام هذه الخدمة لكتابة اليوميات.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 2. نطاق وحدود المسؤولية
+#### 2. Data and Privacy
 
-النتائج التي تحصل عليها باستخدام هذه الخدمة هي للإشارة فقط. الوضع الفعلي هو الرسمي.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-#### 3. حماية الخصوصية
+#### 3. Intellectual Property
 
-نحن نقدّر حماية خصوصيتك. سيتم حماية وتنظيم معلومات خصوصيتك الشخصية وفقًا لسياسة الخصوصية. يرجى الرجوع إلى سياسة الخصوصية للحصول على التفاصيل.
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
 
-#### 4. شروط أخرى
+#### 4. Disclaimer
 
-4.1 عناوين جميع شروط هذه الاتفاقية هي لتسهيل القراءة فقط وليس لها معنى فعلي في حد ذاتها ولا يمكن استخدامها كأساس لتفسير معنى هذه الاتفاقية.
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
 
-4.2 تبقى الأحكام المتبقية من هذه الاتفاقية سارية المفعول وملزمة لكلا الطرفين، بغض النظر عن السبب الذي تجعل به أحكام هذه الاتفاقية باطلة جزئيًا أو غير قابلة للتنفيذ.
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

@@ -24,7 +24,7 @@ namespace SwashbucklerDiary.Gtk.Essentials
             return new ActivationArguments()
             {
                 Kind = AppActivationKind.Scheme,
-                Data = $"{SchemeConstants.SwashbucklerDiary}://{appActionName}"
+                Data = $"{SchemeConstants.XNote}://{appActionName}"
             };
         }
 

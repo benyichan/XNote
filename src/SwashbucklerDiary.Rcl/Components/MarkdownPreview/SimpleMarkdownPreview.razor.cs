@@ -16,6 +16,9 @@ namespace SwashbucklerDiary.Rcl.Components
         [Inject]
         private IThemeService ThemeService { get; set; } = default!;
 
+        [Inject]
+        private ISettingService SettingService { get; set; } = default!;
+
 
         [Parameter]
         public string? Value { get; set; }
@@ -38,6 +41,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
             SetOptions();
         }
+
+        // 文字配色方案（全局设置）：渲染到 DOM 类上，CSS 变量经祖先继承作用于 Markdown 特殊格式
+        protected string PaletteClass => $"xnote-palette-{SettingService.Get(s => s.TextColorPalette)}";
 
         private void SetOptions()
         {

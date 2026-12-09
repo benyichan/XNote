@@ -6,6 +6,7 @@
 @code {
     string? InternalClass => new CssBuilder()
         .Add("pb-3")
+        .Add("xnote-palette-" + PaletteSetting)
         .Add(Class)
         .ToString();
 
@@ -14,4 +15,7 @@
         .Add("min-width", "1px")
         .Add(Style)
         .Build();
+
+    // 文字配色方案（全局设置）：阅读页完整渲染的配色作用域
+    string PaletteSetting => SettingService.Get(s => s.TextColorPalette);
 }

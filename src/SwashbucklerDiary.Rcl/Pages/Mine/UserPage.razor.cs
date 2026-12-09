@@ -51,7 +51,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             SetAvatar(avatarValue);
         }
 
-        private string? NickName => userName ?? I18n.T("Swashbuckler Diary");
+        private string? NickName => userName ?? I18n.T("XNote");
 
         private string? Sign => sign ?? I18n.T("After the incident, brush off your clothes and hide deep in your name");
 

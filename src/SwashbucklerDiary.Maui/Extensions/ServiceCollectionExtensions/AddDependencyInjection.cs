@@ -54,6 +54,7 @@ namespace SwashbucklerDiary.Maui.Extensions
             services.AddSingleton<IDiaryFileManager, Services.DiaryFileManager>();
             services.AddSingleton<IAvatarService, Services.AvatarService>();
             services.AddScoped<Rcl.Services.IScreenshot, Rcl.Services.Screenshot>();
+            services.AddSingleton<Rcl.Services.IOnThisDayReminder, Services.OnThisDayReminder>();
             services.AddSingleton<IVersionUpdataManager, Services.VersionUpdataManager>();
             services.AddSingleton<IWebDAV, WebDAV>();
             services.AddSingleton<ILANSenderService, LANSenderService>();

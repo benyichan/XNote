@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Components;
+using SwashbucklerDiary.Rcl.Services;
 
 namespace SwashbucklerDiary.Rcl.Pages
 {
@@ -38,6 +40,15 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private string? diaryInsertTimeFormat;
 
+        private string textPalette = "teal";
+
+        private bool showTextPalette;
+
+        private bool onThisDayReminder;
+
+        [Inject]
+        private IOnThisDayReminder OnThisDayReminder { get; set; } = default!;
+
         private readonly Dictionary<string, int> editAutoSaveItems = new()
         {
             {"Close" ,0},
@@ -54,6 +65,13 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "Year/Month/Day Week","yyyy/MM/dd dddd" },
             { "Year/Month/Day Hour:Minute","yyyy/MM/dd HH:mm" },
             { "Year/Month/Day Hour:Minute Week","yyyy/MM/dd HH:mm dddd" },
+        };
+
+        private static readonly Dictionary<string, string> textPalettes = new()
+        {
+            { "Teal", "teal" },
+            { "Indigo", "indigo" },
+            { "Amber", "amber" },
         };
 
         protected override void ReadSettings()
@@ -74,6 +92,28 @@ namespace SwashbucklerDiary.Rcl.Pages
             diaryInsertTimeFormat = SettingService.Get(s => s.DiaryInsertTimeFormat);
             linkCard = SettingService.Get(s => s.LinkCard);
             originalFileName = SettingService.Get(s => s.OriginalFileName);
+            textPalette = SettingService.Get(s => s.TextColorPalette);
+            onThisDayReminder = SettingService.Get(s => s.OnThisDayNotificationEnabled);
+        }
+
+        private string TextPaletteText => textPalettes.FirstOrDefault(it => it.Value == textPalette).Key;
+
+        private async Task UpdateTextPaletteSetting(string value)
+        {
+            await SettingService.SetAsync(s => s.TextColorPalette, value);
+        }
+
+        private async Task UpdateOnThisDayReminder((string key, bool value) args)
+        {
+            if (args.value)
+            {
+                await OnThisDayReminder.RequestPermissionAsync();
+                OnThisDayReminder.EnsureScheduled();
+            }
+            else
+            {
+                OnThisDayReminder.Cancel();
+            }
         }
 
         private string? EditAutoSaveText => I18n.T(editAutoSaveItems.FirstOrDefault(it => it.Value == editAutoSave).Key);

@@ -10,7 +10,7 @@ namespace SwashbucklerDiary.Rcl.Hybird.Layout
 {
     public partial class UpdateDialog : UpdateDialogBase
     {
-        private const string githubReleasesUrl = "https://github.com/Yu-Core/SwashbucklerDiary/releases";
+        private const string githubReleasesUrl = "";
         private const string ChinaMobileCloudDiskUrl = "https://yun.139.com/shareweb/#/w/i/2u8omYzvLhqdo";
         private const string ChinaMobileCloudDiskExtractCode = "3dgn";
         private bool showUpdateMethodDialog;

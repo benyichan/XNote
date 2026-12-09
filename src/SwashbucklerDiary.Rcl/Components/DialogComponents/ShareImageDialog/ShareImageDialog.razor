@@ -1,0 +1,207 @@
+@namespace SwashbucklerDiary.Rcl.Components
+@inherits DialogComponentBase
+
+<CustomMDialog MyValue="Visible"
+               MyValueChanged="InternalVisibleChanged"
+               Fullscreen="true"
+               Transition="">
+    <div class="share-image-dialog">
+        <MToolbar Class="share-image-dialog__toolbar"
+                  Elevation="0">
+            <MButton Icon="true"
+                     OnClick="() => InternalVisibleChanged(false)">
+                <MIcon>
+                    arrow_back
+                </MIcon>
+            </MButton>
+
+            <MToolbarTitle Class="font-weight-bold">
+                @(I18n.T("Share as image"))
+            </MToolbarTitle>
+
+            <MSpacer></MSpacer>
+
+            <MButton Icon="true"
+                     OnClick="() => showOptions = !showOptions">
+                <MIcon>
+                    tune
+                </MIcon>
+            </MButton>
+            <MButton Icon="true"
+                     Loading="_saving"
+                     OnClick="SaveToLocal">
+                <MIcon>
+                    mdi:mdi-tray-arrow-down
+                </MIcon>
+            </MButton>
+            <MButton Icon="true"
+                     OnClick="Share">
+                <MIcon>
+                    share
+                </MIcon>
+            </MButton>
+        </MToolbar>
+
+        @if (showOptions)
+        {
+            <div class="share-image-dialog__options px-4 pb-2">
+                <span class="text--secondary text-caption me-2">@(I18n.T("Style"))</span>
+                <MChipGroup Value="themeValue"
+                            ValueChanged="HandleThemeValueChanged"
+                            Class="d-inline-flex">
+                    @foreach (var theme in Themes)
+                    {
+                        <MChip @key="theme.Id"
+                               Filter
+                               Value="@theme.Id"
+                               Class="me-2"
+                               Size="Small">
+                            @(I18n.T(theme.Name))
+                        </MChip>
+                    }
+                </MChipGroup>
+                <div class="d-flex align-center mt-1">
+                    <span class="text--secondary text-caption me-2">@(I18n.T("Text color"))</span>
+                    <MChipGroup Value="paletteValue"
+                                ValueChanged="HandlePaletteValueChanged"
+                                Class="d-inline-flex">
+                        @foreach (var palette in Palettes)
+                        {
+                            <MChip @key="palette.Id"
+                                   Filter
+                                   Value="@palette.Id"
+                                   Class="me-2"
+                                   Size="Small">
+                                @(I18n.T(palette.Name))
+                            </MChip>
+                        }
+                    </MChipGroup>
+                </div>                <div class="d-flex flex-wrap align-center mt-1">
+                    <div class="d-flex align-center me-4">
+                        <MCheckbox @bind-Value="showDate"
+                                   Dense="true"
+                                   Class="my-0">
+                        </MCheckbox>
+                        <span class="text-body-2"
+                              @onclick='() => showDate = !showDate'>@(I18n.T("Show date"))</span>
+                    </div>
+                    <div class="d-flex align-center me-4">
+                        <MCheckbox @bind-Value="showMeta"
+                                   Dense="true"
+                                   Class="my-0">
+                        </MCheckbox>
+                        <span class="text-body-2"
+                              @onclick='() => showMeta = !showMeta'>@(I18n.T("Show weather, mood and location"))</span>
+                    </div>
+                    <div class="d-flex align-center me-4">
+                        <MCheckbox @bind-Value="showTags"
+                                   Dense="true"
+                                   Class="my-0">
+                        </MCheckbox>
+                        <span class="text-body-2"
+                              @onclick='() => showTags = !showTags'>@(I18n.T("Show tags"))</span>
+                    </div>
+                    <div class="d-flex align-center">
+                        <MCheckbox @bind-Value="showFooter"
+                                   Dense="true"
+                                   Class="my-0">
+                        </MCheckbox>
+                        <span class="text-body-2"
+                              @onclick='() => showFooter = !showFooter'>@(I18n.T("Show footer"))</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="share-image-dialog__preview">
+            <div class="@($"share-image-card {cardClass} {cardThemeClass} sic-palette--{palette}")">
+                @if (IsArchival)
+                {
+                    <i class="sic-pin sic-pin--tl"></i>
+                    <i class="sic-pin sic-pin--tr"></i>
+                    <i class="sic-pin sic-pin--bl"></i>
+                    <i class="sic-pin sic-pin--br"></i>
+                    <div class="sic-arch-date">@ArchivalDate</div>
+                    <div class="sic-arch-brand">Captured by XNote</div>
+                    <div class="sic-arch-chapter">@ChapterText</div>
+                }
+                else if (IsQuote)
+                {
+                    <div class="sic-quote-top">
+                        <span class="sic-quote-marks"><i></i><i></i></span>
+                        <span class="sic-quote-chapter">@ChapterText</span>
+                        <span class="sic-quote-marks"><i></i><i></i></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="sic-head">
+                        <span class="sic-brand">XNote</span>
+                        @if (showDate)
+                        {
+                            <span class="sic-date">@DateText</span>
+                        }
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(diary.Title))
+                {
+                    <div class="sic-title">@diary.Title</div>
+                }
+
+                <div class="sic-content user-select">
+                    @if (enableMarkdown)
+                    {
+                        <SimpleMarkdownPreview @key="@($"share-{theme}-{diary.Id}")"
+                                               Value="@(diary.Content)"
+                                               Options="_previewOptions">
+                        </SimpleMarkdownPreview>
+                    }
+                    else
+                    {
+                        <div class="sic-text">@(diary.Content)</div>
+                    }
+                </div>
+
+                @if (showTags && Tags.Count > 0)
+                {
+                    <div class="sic-tags">
+                        @foreach (var item in Tags)
+                        {
+                            <span class="sic-tag">@($"#{item.Name}")</span>
+                        }
+                    </div>
+                }
+
+                @if (IsQuote)
+                {
+                    <div class="sic-quote-author">@FooterName</div>
+                    <div class="sic-quote-bottom">
+                        <span class="sic-quote-date">@QuoteDate</span>
+                        <span class="sic-quote-brand">XNote</span>
+                    </div>
+                }
+                else
+                {
+                    @if (showMeta && MetaItems.Count > 0)
+                    {
+                        <div class="sic-meta">
+                            @string.Join(" · ", MetaItems)
+                        </div>
+                    }
+
+                    @if (showFooter)
+                    {
+                        <div class="sic-footer">
+                            <span class="sic-footer__open">{</span>
+                            <span class="sic-footer__by">Written by</span>
+                            <span class="sic-footer__dots"></span>
+                            <span class="sic-footer__name">@FooterName</span>
+                            <span class="sic-footer__close">}</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</CustomMDialog>

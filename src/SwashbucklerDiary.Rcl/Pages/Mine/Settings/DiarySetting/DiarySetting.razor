@@ -47,6 +47,50 @@
 
             <MDivider Class="mx-5"></MDivider>
 
+            <MListItem OnClick="@(() => showTextPalette = true)">
+                <MListItemIcon>
+                    <MIcon>
+                        palette
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent Style="flex-basis:50%;">
+                    <wc-auto-scroll-text>@(I18n.T("Text color"))</wc-auto-scroll-text>
+                </MListItemContent>
+
+                <MListItemContent Class="ms-2" Style="flex-basis:50%;">
+                    <MListItemSubtitle>
+                        <wc-auto-scroll-text class="justify-end" style="width:100%;">
+                            @(I18n.T(textPalettes.FirstOrDefault(it => it.Value == textPalette).Key))
+                        </wc-auto-scroll-text>
+                    </MListItemSubtitle>
+                </MListItemContent>
+
+                <MListItemAction>
+                    <MIcon>chevron_right</MIcon>
+                </MListItemAction>
+            </MListItem>
+
+            <MDivider Class="mx-5"></MDivider>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        notifications_active
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("On this day reminder"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="onThisDayReminder"
+                                   SettingKey="@nameof(Setting.OnThisDayNotificationEnabled)"
+                                   OnChange='args => UpdateOnThisDayReminder(("OnThisDayNotificationEnabled", args.Item2))'>
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MDivider Class="mx-5"></MDivider>
+
             <MListItem>
                 <MListItemIcon>
                     <MIcon>
@@ -330,6 +374,16 @@
              OnChange="UpdateDiaryTimeFormatSetting"
              Items="diaryTimeFormats"
              ItemText="it => I18n.TForTimeFormat(it.Key)">
+</RadioDialog>
+
+<RadioDialog @bind-Value="textPalette"
+             @bind-Visible="showTextPalette"
+             Title="@(I18n.T("Text color"))"
+             TItemValue="string"
+             TItem="KeyValuePair<string, string>"
+             OnChange="UpdateTextPaletteSetting"
+             Items="textPalettes"
+             ItemText="it => I18n.T(it.Key)">
 </RadioDialog>
 
 <DiaryInsertTimeFormatDialog @bind-Visible="showDiaryInsertTimeFormat"

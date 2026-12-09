@@ -6,7 +6,6 @@ using SwashbucklerDiary.Rcl.Extensions;
 using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
-using System.Diagnostics;
 
 namespace SwashbucklerDiary.Rcl.Pages
 {
@@ -17,6 +16,8 @@ namespace SwashbucklerDiary.Rcl.Pages
         private bool showMenu;
 
         private bool showShare;
+
+        private bool showShareImage;
 
         private bool showExport;
 
@@ -70,16 +71,11 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private readonly string highlightSearchContainerClass = $"search-{Guid.NewGuid():N}";
 
-        private readonly string screenshotClass = $"screenshot-{Guid.NewGuid():N}";
-
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
 
         [Inject]
         private IGlobalConfiguration GlobalConfiguration { get; set; } = default!;
-
-        [Inject]
-        private IScreenshot ScreenshotService { get; set; } = default!;
 
         [Inject]
         private BreakpointService BreakpointService { get; set; } = default!;
@@ -218,7 +214,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             shareItems =
             [
                 new(this, "Text sharing","description", ShareText),
-                new(this, "Photo sharing","image", ShareImage),
+                new(this, "Photo sharing","image", OpenShareImage),
             ];
         }
 
@@ -270,43 +266,11 @@ namespace SwashbucklerDiary.Rcl.Pages
             await HandleAchievements(Achievement.Share);
         }
 
-        private async Task ShareImage()
+        private void OpenShareImage()
         {
-            AlertService.StartLoading();
-
-            try
-            {
-                if (enableMarkdown
-                    && imageLazy
-                    && markdownPreview is not null)
-                {
-                    await markdownPreview.RenderLazyLoadingImage();
-                }
-
-                DateTime beforDT = System.DateTime.Now;
-
-                //耗时巨大的代码  
-                var filePath = await ScreenshotService.CaptureAsync($".{screenshotClass}");
-
-                DateTime afterDT = System.DateTime.Now;
-                TimeSpan ts = afterDT.Subtract(beforDT);
-                Debug.WriteLine("DateTime总共花费{0}ms.", ts.TotalMilliseconds);
-
-                if (!string.IsNullOrEmpty(filePath))
-                {
-                    await PlatformIntegration.ShareFileAsync(I18n.T("Share"), filePath);
-                }
-                else
-                {
-                    await AlertService.ErrorAsync("文件过大");
-                }
-            }
-            finally
-            {
-                AlertService.StopLoading();
-            }
-
-            await HandleAchievements(Achievement.Share);
+            showShare = false;
+            showShareImage = true;
+            StateHasChanged();
         }
 
         private Task SettingChange(string key, ref bool value)

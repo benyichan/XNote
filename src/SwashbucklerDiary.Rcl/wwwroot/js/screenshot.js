@@ -1,6 +1,6 @@
 import { snapdom } from '../npm/snapdom@2.0.1/dist/snapdom.min.js';
 
-export async function getScreenshotStream(selector, proxyUrl) {
+export async function getScreenshotStream(selector, proxyUrl, scale = 1) {
     const el = document.querySelector(selector);
     if (!el) {
         return null;
@@ -8,6 +8,7 @@ export async function getScreenshotStream(selector, proxyUrl) {
 
     const out = await snapdom(el, {
         type: 'png',
+        scale: scale,
         useProxy: proxyUrl || 'https://api.allorigins.win/raw?url=',
         /*plugins: [{
             name: 'screenshot-plugin',

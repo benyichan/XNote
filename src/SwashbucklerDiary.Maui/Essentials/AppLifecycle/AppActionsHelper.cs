@@ -25,7 +25,7 @@ namespace SwashbucklerDiary.Maui.Essentials
             return new ActivationArguments()
             {
                 Kind = AppActivationKind.Scheme,
-                Data = $"{SchemeConstants.SwashbucklerDiary}://{id}"
+                Data = $"{SchemeConstants.XNote}://{id}"
             };
         }
 

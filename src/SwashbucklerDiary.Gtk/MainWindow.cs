@@ -82,7 +82,7 @@ namespace SwashbucklerDiary.Gtk
                     args = _appLifecycle.ActivationArguments = new()
                     {
                         Kind = AppActivationKind.Scheme,
-                        Data = $"{SchemeConstants.SwashbucklerDiary}://write"
+                        Data = $"{SchemeConstants.XNote}://write"
                     };
                 }
             }

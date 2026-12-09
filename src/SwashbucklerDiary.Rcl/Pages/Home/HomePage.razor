@@ -20,6 +20,12 @@
             <HomeHead ShowDate="showDate"
                       ShowWelcomeText="showWelcomeText">
             </HomeHead>
+            @if (showOnThisDay && onThisDayDiaries.Count > 0)
+            {
+                <OnThisDayHomeCard Value="onThisDayDiaries"
+                                   OnMore='()=>To("onThisDay")'>
+                </OnThisDayHomeCard>
+            }
             <DiaryCardList @bind-Value="Diaries"
                            @bind-Tags="Tags">
             </DiaryCardList>

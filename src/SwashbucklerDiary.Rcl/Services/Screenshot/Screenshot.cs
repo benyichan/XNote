@@ -21,9 +21,9 @@ namespace SwashbucklerDiary.Rcl.Services
             _proxyService = proxyService;
         }
 
-        public async Task<string?> CaptureAsync(string selector)
+        public async Task<string?> CaptureAsync(string selector, int scale = 2)
         {
-            using var stream = await _module.GetScreenshotStream(selector, _proxyService.ProxyUrl);
+            using var stream = await _module.GetScreenshotStream(selector, _proxyService.ProxyUrl, scale);
             if (stream is null) return null;
             return await _appFileSystem.CreateTempFileAsync(screenshotFileName, stream);
         }

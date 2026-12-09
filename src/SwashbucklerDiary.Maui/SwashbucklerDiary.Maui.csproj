@@ -23,10 +23,10 @@
 		<MauiVersion>10.0.41</MauiVersion>
 
 		<!-- Display name -->
-		<ApplicationTitle>侠客日记</ApplicationTitle>
+		<ApplicationTitle>XNote</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.yucore.swashbucklerdiary</ApplicationId>
+		<ApplicationId>com.benyi.xnote</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -44,7 +44,7 @@
 
 	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
 		<!-- Debug configuration settings -->
-		<ApplicationId>com.yucore.swashbucklerdiary.debug</ApplicationId>
+		<ApplicationId>com.benyi.xnote.debug</ApplicationId>
 	</PropertyGroup>
 
 	<!-- Keep debug APKs self-contained when installed outside Visual Studio/adb fast deployment. -->
@@ -109,8 +109,8 @@
 
 	<ItemGroup>
 
-		<!-- App icon for android -->
-		<MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.png" ForegroundScale="0.65" Color="#FFFFFF" />
+        <!-- App icon for android -->
+        <MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.png" ForegroundScale="0.9" Color="#3FA7A0" />
 
 		<!-- App icon for ios -->
 		<MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.png" Color="#FFFFFF" />

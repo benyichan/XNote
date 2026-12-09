@@ -1,17 +1,23 @@
-# Пользовательское соглашение
+# User Agreement
 
-_Yu-Core_ (далее именуемое "Мы") предоставляет Пользователю (далее именуемому "Вы") в соответствии с настоящим Соглашением Услугу _Swashbuckler Diary_. Настоящее Соглашение является юридически обязательным для Вас и для Нас.
+XNote (the "App") is a local note application. By using the App, you agree to this agreement.
 
-#### 1. Функции услуги
-Вы можете использовать данную услугу для ведения дневника.
+#### 1. Features
 
-#### 2. Объем и ограничения ответственности
-Результаты, полученные с помощью данной услуги, носят исключительно справочный характер. Официальной является фактическая ситуация.
+You may use the App to record diaries and notes, including text, images, audio and video.
 
-#### 3. Защита конфиденциальности
-Мы ценим защиту вашей конфиденциальности. Ваша личная информация будет защищена и регулироваться в соответствии с Политикой конфиденциальности. Подробности см. в Политике конфиденциальности.
+#### 2. Data and Privacy
 
-#### 4. Прочие условия
-4.1 Названия всех пунктов настоящего Соглашения предназначены исключительно для удобства чтения и не имеют самостоятельного смысла, а также не могут использоваться в качестве основы для толкования настоящего Соглашения.
+All data is stored locally on your device. The developer cannot access, collect or upload your diary content or personal data. Please back up your data regularly; the developer is not responsible for data loss caused by device loss or damage.
 
-4.2 Оставшиеся положения настоящего Соглашения сохраняют силу и обязательны для Сторон, независимо от причины, по которой какие-либо положения настоящего Соглашения частично недействительны или неисполнимы.
+#### 3. Intellectual Property
+
+The App is built on open source software and is distributed under its accompanying open source licenses. Content you create with the App belongs to you.
+
+#### 4. Disclaimer
+
+The App is provided "as is". To the maximum extent permitted by law, the developer makes no warranties regarding fitness, error-free operation or uninterrupted availability.
+
+#### 5. Changes
+
+This agreement may be updated along with new versions of the App.

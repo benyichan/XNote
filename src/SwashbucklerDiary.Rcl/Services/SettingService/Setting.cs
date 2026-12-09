@@ -34,7 +34,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public string DiarySort { get; set; } = string.Empty;
         public string TagSort { get; set; } = string.Empty;
         public string LocationSort { get; set; } = string.Empty;
-        public bool UpdatePrompt { get; set; } = true;
+        public bool UpdatePrompt { get; set; } = false;
         public int UpdatePromptIntervalDay { get; set; } = 1;
         public int UpdateMethod { get; set; } = 0;
         public DateTime LastUpdatePromptTime { get; set; } = DateTime.MinValue;
@@ -49,7 +49,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public bool Outline { get; set; }
         public bool RigthOutline { get; set; } = true;
         public bool DiaryCardLocation { get; set; }
-        public string UrlScheme { get; set; } = SchemeConstants.SwashbucklerDiary;
+        public string UrlScheme { get; set; } = SchemeConstants.XNote;
         public int FirstDayOfWeek { get; set; } = 0;
         public int UseTemplateMethod { get; set; } = 0;
         public bool SelectTemplateWhenCreate { get; set; }
@@ -68,5 +68,9 @@ namespace SwashbucklerDiary.Rcl.Services
         public bool OriginalFileName { get; set; }
         public bool LinkCard { get; set; } = true;
         public bool DiaryCardDefaultTitle { get; set; } = true;
+        public bool OnThisDayHomeCard { get; set; } = true;
+        public string TextColorPalette { get; set; } = "teal";
+        public bool OnThisDayNotificationEnabled { get; set; } = true;
+        public string OnThisDayLastNotifyDate { get; set; } = string.Empty;
     }
 }

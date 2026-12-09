@@ -1,0 +1,53 @@
+@page "/onThisDay"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<MyAppBar Title="@(I18n.T("On this day"))"
+          OnClick="NavigateToBack">
+</MyAppBar>
+
+<ScrollContainer Id="@scrollContainerId">
+    <MContainer Class="my-container"
+                Fluid="true">
+        @* 日期即切换入口：点击弹出日历，顶栏只留返回一个图标 *@
+        <div class="otd-date-picker mb-4"
+             @onclick="()=>showDatePicker=true">
+            <span class="otd-date-picker__date">@SelectedDate.ToString("MM/dd")</span>
+            <MIcon Small Class="otd-date-picker__icon">
+                calendar_month
+            </MIcon>
+            <span class="text--secondary text-caption">@CountText</span>
+        </div>
+
+        @foreach (var group in Groups)
+        {
+            <div class="otd-year-group mb-6">
+                <div class="otd-year-label text--secondary text-subtitle-2 mb-2">
+                    @(group.Label)
+                </div>
+                <wc-waterfall gap="12" cols="@cols">
+                    @foreach (var item in group.Diaries)
+                    {
+                        <OnThisDayCard @key="item.Id"
+                                       Value="item"
+                                       OnClick='@(d => To($"read/{d.Id}"))'>
+                        </OnThisDayCard>
+                    }
+                </wc-waterfall>
+            </div>
+        }
+
+        <EmptyResult Show="Groups.Count == 0"
+                     Text="@(I18n.T("No diaries on this day in past years"))">
+        </EmptyResult>
+    </MContainer>
+</ScrollContainer>
+
+<div class="right-bottom-float-area">
+    <BackTopButton Selector="@scrollContainerSelector">
+    </BackTopButton>
+</div>
+
+<DatePickerDialog @bind-Value="SelectedDate"
+                  @bind-Visible="showDatePicker">
+</DatePickerDialog>

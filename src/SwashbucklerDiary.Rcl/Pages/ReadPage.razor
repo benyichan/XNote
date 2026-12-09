@@ -63,7 +63,7 @@
              class="@OutlineClass">
         </div>
 
-        <div class="@($"{screenshotClass} pb-6 screenshot")">
+        <div class="pb-6 screenshot">
             <div class="d-flex align-center px-3 flex-wrap">
                 @if (diaryTimeFormat?.Contains("yyyy/MM/dd") ?? false)
                 {
@@ -190,6 +190,10 @@
                      Title="@(I18n.T("Choose how to Share"))"
                      DynamicListItems="shareItems">
 </MultiSizeListDialog>
+
+<ShareImageDialog @bind-Visible="showShareImage"
+                  Value="diary">
+</ShareImageDialog>
 
 <DeleteDialog @bind-Visible="showDelete"
               Title="@(I18n.T("Delete a diary"))"
