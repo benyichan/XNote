@@ -15,5 +15,10 @@ namespace SwashbucklerDiary.Rcl.Services
             if (dataReference is null) return null;
             return await dataReference.OpenReadStreamAsync(maxAllowedSize: 30_000_000);
         }
+
+        public async Task PrepareShareCard(string cardSelector, string stageSelector)
+        {
+            await InvokeVoidAsync("prepareShareCard", cardSelector, stageSelector);
+        }
     }
 }

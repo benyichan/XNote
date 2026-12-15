@@ -807,6 +807,19 @@ html.m-overlay-scroll-blocked {
     display: flex;
     justify-content: center;
     align-items: flex-start;
+    min-height: 0;
+}
+
+.share-image-dialog__stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    flex: none;
+}
+
+.share-image-dialog__scaler {
+    width: 100%;
+    transform-origin: top left;
 }
 
 /* ---------- flomo 式底部样式选择区 ---------- */
@@ -1078,13 +1091,13 @@ html.m-overlay-scroll-blocked {
 
 /* 正文 */
 .sic-content {
-    font-size: 15px;
+    font-size: calc(15px * var(--sic-fit, 1));
     line-height: 1.8;
     color: var(--sic-ink, #2b2b2b);
 }
 
 .sic-content .vditor-reset {
-    font-size: 15px;
+    font-size: calc(15px * var(--sic-fit, 1));
     line-height: 1.8;
     color: var(--sic-ink, #2b2b2b);
     padding: 0;
@@ -1230,13 +1243,13 @@ html.m-overlay-scroll-blocked {
 }
 
 .sic--archival .sic-content {
-    font-size: 16px;
+    font-size: calc(16px * var(--sic-fit, 1));
     line-height: 2.1;
     margin-top: 26px;
 }
 
 .sic--archival .sic-content .vditor-reset {
-    font-size: 16px;
+    font-size: calc(16px * var(--sic-fit, 1));
     line-height: 2.1;
 }
 
@@ -2135,4 +2148,343 @@ pre.xnote-code-block > code {
     min-width: 36px !important;
     background-color: rgba(var(--m-theme-surface), 0.85) !important;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+/* ==================== 分享卡片：渐变主题（参考流光卡片 / 方寸卡片） ==================== */
+.sic--gradient {
+    --sic-radius: 28px;
+    --sic-border: 1px solid rgba(255, 255, 255, 0.28);
+    --sic-shadow: 0 14px 40px rgba(40, 40, 90, 0.24);
+    --sic-hr: 1px solid rgba(0, 0, 0, 0.07);
+    --sic-font: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    position: relative;
+    overflow: hidden;
+    padding: 38px 36px;
+    background-color: transparent;
+    background-image: var(--sic-grad, linear-gradient(135deg, #b4c2ff 0%, #d8c3ff 45%, #ffcde2 100%));
+}
+
+.share-image-card.sic--gradient.sic--fixed-size {
+    padding: 30px 30px;
+}
+
+.sic-panel-bg {
+    position: absolute;
+    inset: 16px;
+    border-radius: 22px;
+    background: var(--sic-panel, #ffffff);
+    border: var(--sic-panel-border, none);
+    box-shadow: var(--sic-panel-shadow, 0 8px 24px rgba(30, 30, 70, 0.14));
+    pointer-events: none;
+    z-index: 0;
+}
+
+.sic--gradient.sic--fixed-size .sic-panel-bg {
+    inset: 12px;
+    border-radius: 20px;
+}
+
+.sic--gradient > *:not(.sic-panel-bg) {
+    position: relative;
+    z-index: 1;
+}
+
+.sic--gradient .sic-head {
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.sic--gradient .sic-brand {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--sic-brand-ink, #ffffff);
+    background: var(--sic-brand-bg, linear-gradient(135deg, #6f8cff, #b081ff));
+}
+
+.sic--gradient .sic-title {
+    margin-bottom: 8px;
+}
+
+/* 渐变配色方案：浅色（白底内卡）/ 深色（玻璃内卡 + 浅字） */
+.sic-grad--aurora {
+    --sic-grad: linear-gradient(135deg, #b4c2ff 0%, #d8c3ff 45%, #ffcde2 100%);
+    --sic-panel: #ffffff;
+    --sic-ink: #2b2b35;
+    --sic-sub: #9aa0b5;
+    --sic-tag: #6b74c9;
+    --sic-dots: #c3c0dd;
+    --sic-brand-ink: #ffffff;
+    --sic-brand-bg: linear-gradient(135deg, #6f8cff, #b081ff);
+    --sic-grad-accent: #6c7ef0;
+    --sic-grad-accent-strong: #5265e0;
+    --sic-grad-accent-em: #8b7ef0;
+    --sic-grad-accent-bg: rgba(108, 126, 240, 0.12);
+}
+
+.sic-grad--mist {
+    --sic-grad: linear-gradient(140deg, #f1f3f8 0%, #e9ebf3 40%, #ddd8f1 100%);
+    --sic-panel: #ffffff;
+    --sic-ink: #2f3340;
+    --sic-sub: #989fb0;
+    --sic-tag: #6f76a8;
+    --sic-dots: #c6c5d9;
+    --sic-brand-ink: #ffffff;
+    --sic-brand-bg: linear-gradient(135deg, #8d96ad, #b3a6d8);
+    --sic-grad-accent: #6a79d0;
+    --sic-grad-accent-strong: #5566bb;
+    --sic-grad-accent-em: #8a7fd8;
+    --sic-grad-accent-bg: rgba(106, 121, 208, 0.12);
+    --sic-border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.sic-grad--deep {
+    --sic-grad: linear-gradient(150deg, #22857c 0%, #13595a 45%, #082c33 100%);
+    --sic-panel: rgba(6, 38, 44, 0.55);
+    --sic-panel-border: 1px solid rgba(255, 255, 255, 0.1);
+    --sic-panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    --sic-ink: #eafaf7;
+    --sic-sub: rgba(234, 250, 247, 0.62);
+    --sic-tag: #8fe6dd;
+    --sic-dots: rgba(255, 255, 255, 0.35);
+    --sic-hr: 1px solid rgba(255, 255, 255, 0.12);
+    --sic-brand-ink: #eafffb;
+    --sic-brand-bg: rgba(255, 255, 255, 0.16);
+    --sic-grad-accent: #7fe6da;
+    --sic-grad-accent-strong: #a6f2e9;
+    --sic-grad-accent-em: #66d8cc;
+    --sic-grad-accent-bg: rgba(127, 230, 218, 0.16);
+    --sic-border: 1px solid rgba(255, 255, 255, 0.16);
+    --sic-shadow: 0 14px 40px rgba(5, 30, 36, 0.4);
+}
+
+.sic-grad--peach {
+    --sic-grad: linear-gradient(135deg, #ffd4ac 0%, #ffaab8 52%, #ffb5de 100%);
+    --sic-panel: #fffafa;
+    --sic-ink: #3a2b2c;
+    --sic-sub: #b18f92;
+    --sic-tag: #d96a82;
+    --sic-dots: #efc3cb;
+    --sic-brand-ink: #ffffff;
+    --sic-brand-bg: linear-gradient(135deg, #ff8a5c, #ff6f9c);
+    --sic-grad-accent: #e0667f;
+    --sic-grad-accent-strong: #c94f6c;
+    --sic-grad-accent-em: #ef7f95;
+    --sic-grad-accent-bg: rgba(224, 102, 127, 0.12);
+}
+
+.sic-grad--lime {
+    --sic-grad: linear-gradient(140deg, #c6f3c6 0%, #a8ead8 45%, #bcd8ff 100%);
+    --sic-panel: #ffffff;
+    --sic-ink: #233430;
+    --sic-sub: #8aa49d;
+    --sic-tag: #3d9e88;
+    --sic-dots: #b9ded6;
+    --sic-brand-ink: #ffffff;
+    --sic-brand-bg: linear-gradient(135deg, #40b98a, #37a9cb);
+    --sic-grad-accent: #2f9f8a;
+    --sic-grad-accent-strong: #258674;
+    --sic-grad-accent-em: #49b39d;
+    --sic-grad-accent-bg: rgba(47, 159, 138, 0.12);
+}
+
+.sic-grad--dusk {
+    --sic-grad: linear-gradient(150deg, #5a4aa3 0%, #7b4fa2 45%, #2f2454 100%);
+    --sic-panel: rgba(18, 12, 38, 0.52);
+    --sic-panel-border: 1px solid rgba(255, 255, 255, 0.1);
+    --sic-panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    --sic-ink: #f3efff;
+    --sic-sub: rgba(243, 239, 255, 0.64);
+    --sic-tag: #d3c2ff;
+    --sic-dots: rgba(255, 255, 255, 0.35);
+    --sic-hr: 1px solid rgba(255, 255, 255, 0.12);
+    --sic-brand-ink: #f6f2ff;
+    --sic-brand-bg: rgba(255, 255, 255, 0.16);
+    --sic-grad-accent: #c3a8ff;
+    --sic-grad-accent-strong: #d8c3ff;
+    --sic-grad-accent-em: #b08fff;
+    --sic-grad-accent-bg: rgba(195, 168, 255, 0.16);
+    --sic-border: 1px solid rgba(255, 255, 255, 0.16);
+    --sic-shadow: 0 14px 40px rgba(15, 10, 34, 0.42);
+}
+
+/* 渐变卡片内的 Markdown 强调色跟随渐变方案（覆盖外层 xnote-palette-* 的全局配色变量） */
+.sic--gradient .sic-content [class*="xnote-palette-"] {
+    --sic-accent: var(--sic-grad-accent);
+    --sic-accent-strong: var(--sic-grad-accent-strong);
+    --sic-accent-em: var(--sic-grad-accent-em);
+    --sic-accent-code-bg: var(--sic-grad-accent-bg);
+}
+
+.sic--gradient.sic-grad--deep .vditor-reset,
+.sic--gradient.sic-grad--dusk .vditor-reset {
+    color: var(--sic-ink);
+}
+
+.sic--gradient.sic-grad--deep .vditor-reset blockquote,
+.sic--gradient.sic-grad--dusk .vditor-reset blockquote {
+    color: var(--sic-sub);
+    border-left-color: rgba(255, 255, 255, 0.35);
+}
+
+.sic--gradient.sic-grad--deep .vditor-reset :not(pre) > code,
+.sic--gradient.sic-grad--dusk .vditor-reset :not(pre) > code {
+    color: var(--sic-ink);
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.sic--gradient.sic-grad--deep .vditor-reset table tr,
+.sic--gradient.sic-grad--dusk .vditor-reset table tr {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.sic--gradient.sic-grad--deep .vditor-reset table td,
+.sic--gradient.sic-grad--deep .vditor-reset table th,
+.sic--gradient.sic-grad--dusk .vditor-reset table td,
+.sic--gradient.sic-grad--dusk .vditor-reset table th {
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* 渐变主题缩略示意图 */
+.sic-thumb--gradient {
+    --thumb-bg: linear-gradient(135deg, #b4c2ff 0%, #d8c3ff 45%, #ffcde2 100%);
+    --thumb-brand: #ffffff;
+    --thumb-ink: rgba(255, 255, 255, 0.72);
+    --thumb-strong: #ffffff;
+    --thumb-sub: rgba(255, 255, 255, 0.5);
+    --thumb-block: rgba(255, 255, 255, 0.85);
+}
+
+/* 渐变配色圆点（圆角方块色板） */
+.share-image-dialog__palette-dot--gradient {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.share-image-dialog__palette-dot--gradient.share-image-dialog__palette-dot--active {
+    border-color: rgba(var(--m-theme-on-surface), 0.85);
+    transform: scale(1.08);
+}
+
+.share-image-dialog__palette-dot--aurora {
+    background: linear-gradient(135deg, #b4c2ff 0%, #d8c3ff 45%, #ffcde2 100%);
+}
+
+.share-image-dialog__palette-dot--mist {
+    background: linear-gradient(140deg, #f1f3f8 0%, #e9ebf3 40%, #ddd8f1 100%);
+}
+
+.share-image-dialog__palette-dot--deep {
+    background: linear-gradient(150deg, #22857c 0%, #13595a 45%, #082c33 100%);
+}
+
+.share-image-dialog__palette-dot--peach {
+    background: linear-gradient(135deg, #ffd4ac 0%, #ffaab8 52%, #ffb5de 100%);
+}
+
+.share-image-dialog__palette-dot--lime {
+    background: linear-gradient(140deg, #c6f3c6 0%, #a8ead8 45%, #bcd8ff 100%);
+}
+
+.share-image-dialog__palette-dot--dusk {
+    background: linear-gradient(150deg, #5a4aa3 0%, #7b4fa2 45%, #2f2454 100%);
+}
+
+/* ==================== 分享图片尺寸（社交平台比例预设） ==================== */
+.share-image-dialog__sizes {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 2px 2px;
+    scrollbar-width: none;
+}
+
+.share-image-dialog__sizes::-webkit-scrollbar {
+    display: none;
+}
+
+.share-image-dialog__size {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 6px 10px;
+    min-width: 62px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--m-theme-on-surface), 0.14);
+    background: transparent;
+    color: rgba(var(--m-theme-on-surface), var(--m-medium-emphasis-opacity));
+    cursor: pointer;
+    line-height: 1.2;
+    font-family: inherit;
+}
+
+.share-image-dialog__size--active {
+    border-color: rgb(var(--m-theme-primary));
+    color: rgb(var(--m-theme-primary));
+    background-color: rgba(var(--m-theme-primary), 0.1);
+}
+
+.share-image-dialog__size-ratio {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.share-image-dialog__size-name {
+    font-size: 10px;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
+/* 固定比例画布：内容纵向自适应，正文区域溢出隐藏并配合 JS 自动收缩字号 */
+.share-image-card.sic--fixed-size {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 22px 24px;
+}
+
+.share-image-card.sic--fixed-size.sic--archival {
+    padding: 48px 36px 32px;
+}
+
+.sic--fixed-size .sic-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden !important;
+    scrollbar-width: none;
+}
+
+.sic--fixed-size .sic-content::-webkit-scrollbar,
+.sic--fixed-size .sic-content .vditor-reset::-webkit-scrollbar,
+.sic--fixed-size .sic-content .vditor-reset *::-webkit-scrollbar {
+    display: none;
+}
+
+.sic--fixed-size .sic-content .vditor-reset,
+.sic--fixed-size .sic-content .vditor-reset * {
+    scrollbar-width: none;
+}
+
+.sic--fixed-size .sic-content .vditor-reset {
+    overflow: hidden !important;
+}
+
+.sic--fixed-size .sic-head,
+.sic--fixed-size .sic-title,
+.sic--fixed-size .sic-tags,
+.sic--fixed-size .sic-meta,
+.sic--fixed-size .sic-footer,
+.sic--fixed-size .sic-quote-top,
+.sic--fixed-size .sic-quote-author,
+.sic--fixed-size .sic-quote-bottom {
+    flex: none;
 }

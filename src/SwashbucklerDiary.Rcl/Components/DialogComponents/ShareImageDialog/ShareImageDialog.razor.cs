@@ -24,6 +24,12 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private StringNumber? paletteValue = "teal";
 
+        // 渐变卡片的配色方案（仅主题为 gradient 时生效，独立于全局文字配色）
+        private string gradientPalette = "aurora";
+
+        // 分享图片尺寸（社交平台比例预设）
+        private string sizeId = "auto";
+
         private bool showDate = true;
 
         private bool showMeta = true;
@@ -38,6 +44,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private readonly string cardClass = $"share-image-card-{Guid.NewGuid():N}";
 
+        private readonly string stageClass = $"share-image-stage-{Guid.NewGuid():N}";
+
         private static readonly (string Id, string Name)[] Themes =
         [
             ("flomo", "Flomo"),
@@ -45,6 +53,7 @@ namespace SwashbucklerDiary.Rcl.Components
             ("archival", "Archival"),
             ("paper", "Paper"),
             ("gallery", "Gallery"),
+            ("gradient", "Gradient"),
             ("night", "Night"),
         ];
 
@@ -55,6 +64,67 @@ namespace SwashbucklerDiary.Rcl.Components
             ("indigo", "Indigo"),
             ("amber", "Amber"),
         ];
+
+        // 渐变卡片配色：参考流光卡片 / 方寸卡片的深色与浅蓝、浅红、浅绿渐变家族
+        private static readonly (string Id, string Name)[] GradientPalettes =
+        [
+            ("aurora", "Aurora"),
+            ("mist", "Mist"),
+            ("deep", "Deep sea"),
+            ("peach", "Peach"),
+            ("lime", "Lime"),
+            ("dusk", "Dusk"),
+        ];
+
+        // 分享图片尺寸：覆盖主流社交平台的画布比例（auto 保持原有自适应高度）
+        private static readonly (string Id, string Ratio, string NameKey, int W, int H)[] Sizes =
+        [
+            ("auto", "AUTO", "Original", 0, 0),
+            ("1x1", "1:1", "Square", 1, 1),
+            ("3x4", "3:4", "Xiaohongshu", 3, 4),
+            ("3x5", "3:5", "Xiaohongshu long", 3, 5),
+            ("4x3", "4:3", "Instagram", 4, 3),
+            ("7x5", "7:5", "Pinterest", 7, 5),
+            ("9x16", "9:16", "Douyin", 9, 16),
+            ("16x9", "16:9", "YouTube", 16, 9),
+            ("12x16", "12:16", "Weibo", 12, 16),
+            ("210x297", "210:297", "A4 paper", 210, 297),
+            ("105x297", "105:297", "PDF two-column", 105, 297),
+        ];
+
+        private bool _needPrepare = true;
+
+        private bool IsGradient => theme == "gradient";
+
+        private bool IsDarkGradient => IsGradient && (gradientPalette == "deep" || gradientPalette == "dusk");
+
+        private string GradientClass => IsGradient ? $"sic-grad--{gradientPalette}" : string.Empty;
+
+        private (string Id, string Ratio, string NameKey, int W, int H) CurrentSize =>
+            Sizes.FirstOrDefault(it => it.Id == sizeId);
+
+        private bool IsFixedSize => sizeId != "auto" && CurrentSize.W > 0;
+
+        private int CardWidth
+        {
+            get
+            {
+                var size = CurrentSize;
+                if (size.W <= 0)
+                {
+                    return 400;
+                }
+
+                // 横向比例略加宽，给 16:9 / 4:3 等内容留出更多横向排版空间
+                return size.W > size.H ? 440 : 400;
+            }
+        }
+
+        private string CardSizeStyle => IsFixedSize
+            ? $"width:{CardWidth}px;aspect-ratio:{CurrentSize.W} / {CurrentSize.H};"
+            : string.Empty;
+
+        private string FixedSizeClass => IsFixedSize ? "sic--fixed-size" : string.Empty;
 
         // 主题默认文字配色：选主题即整体定调，配色仍可手动微调
         private static readonly Dictionary<string, string> ThemeDefaultPalettes = new()
@@ -132,6 +202,24 @@ namespace SwashbucklerDiary.Rcl.Components
                 .ToString();
         }
 
+        private string GetGradientDotClass(string id)
+        {
+            return new CssBuilder()
+                .Add("share-image-dialog__palette-dot")
+                .Add("share-image-dialog__palette-dot--gradient")
+                .Add($"share-image-dialog__palette-dot--{id}", true)
+                .Add("share-image-dialog__palette-dot--active", gradientPalette == id)
+                .ToString();
+        }
+
+        private string GetSizeChipClass(string id)
+        {
+            return new CssBuilder()
+                .Add("share-image-dialog__size")
+                .Add("share-image-dialog__size--active", sizeId == id)
+                .ToString();
+        }
+
         private List<TagModel> Tags => diary.Tags ?? [];
 
         private string DateText
@@ -181,6 +269,20 @@ namespace SwashbucklerDiary.Rcl.Components
                 palette = paletteSetting;
                 paletteValue = paletteSetting;
             }
+
+            var gradientSetting = SettingService.Get(s => s.ShareGradientPalette);
+            if (!string.IsNullOrWhiteSpace(gradientSetting) && GradientPalettes.Any(it => it.Id == gradientSetting))
+            {
+                gradientPalette = gradientSetting;
+            }
+
+            var sizeSetting = SettingService.Get(s => s.ShareImageSize);
+            if (!string.IsNullOrWhiteSpace(sizeSetting) && Sizes.Any(it => it.Id == sizeSetting))
+            {
+                sizeId = sizeSetting;
+            }
+
+            _needPrepare = true;
             BuildPreviewOptions();
         }
 
@@ -192,6 +294,7 @@ namespace SwashbucklerDiary.Rcl.Components
             var all = await DiaryService.QueryDiariesAsync();
             diaryCount = all.Count;
             BuildDisplayContent(WikiLinkHelper.BuildTitleMap(all));
+            _needPrepare = true;
         }
 
         protected override void OnParametersSet()
@@ -200,6 +303,28 @@ namespace SwashbucklerDiary.Rcl.Components
 
             BuildPreviewOptions();
             BuildDisplayContent(null);
+            _needPrepare = true;
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            await base.OnAfterRenderAsync(firstRender);
+
+            if (!_needPrepare || !Visible)
+            {
+                return;
+            }
+
+            _needPrepare = false;
+            try
+            {
+                // 自适应缩放预览 + 固定比例画布内文字自动收缩
+                await ScreenshotService.PrepareAsync($".{cardClass}", $".{stageClass}");
+            }
+            catch (JSException)
+            {
+                // JSRuntime 不可用/组件尚未挂载时静默
+            }
         }
 
         // [[双链]] 转换：titleMap 为 null 时沿用上次的映射（避免每次参数变化都查库）
@@ -219,7 +344,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private void BuildPreviewOptions()
         {
-            string mode = theme == "night" ? "dark" : "light";
+            bool darkCard = theme == "night" || IsDarkGradient;
+            string mode = darkCard ? "dark" : "light";
             _previewOptions = new()
             {
                 ["mode"] = mode,
@@ -255,12 +381,45 @@ namespace SwashbucklerDiary.Rcl.Components
 
             theme = value.ToString();
             // 主题默认配色联动：选主题即整体定调（用户仍可在配色点手动微调）
-            if (ThemeDefaultPalettes.TryGetValue(theme, out var defaultPalette))
+            // 渐变主题的配色是渐变方案，不覆盖全局文字配色设置
+            if (!IsGradient && ThemeDefaultPalettes.TryGetValue(theme, out var defaultPalette))
             {
                 HandlePaletteValueChanged(defaultPalette);
             }
 
+            _needPrepare = true;
             BuildPreviewOptions();
+        }
+
+        private void HandleGradientChanged(string id)
+        {
+            if (gradientPalette == id)
+            {
+                return;
+            }
+
+            gradientPalette = id;
+            _ = SettingService.SetAsync(s => s.ShareGradientPalette, id);
+            _needPrepare = true;
+            BuildPreviewOptions();
+        }
+
+        private void HandleSizeChanged(string id)
+        {
+            if (sizeId == id)
+            {
+                return;
+            }
+
+            sizeId = id;
+            _ = SettingService.SetAsync(s => s.ShareImageSize, id);
+            _needPrepare = true;
+        }
+
+        private void ToggleOptions()
+        {
+            showOptions = !showOptions;
+            _needPrepare = true;
         }
 
         private void HandlePaletteValueChanged(StringNumber? value)
@@ -279,6 +438,12 @@ namespace SwashbucklerDiary.Rcl.Components
         protected override async Task InternalVisibleChanged(bool value)
         {
             await base.InternalVisibleChanged(value);
+
+            if (value)
+            {
+                _needPrepare = true;
+                return;
+            }
 
             if (!value)
             {
@@ -305,7 +470,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private async Task CaptureAsync()
         {
-            var filePath = await ScreenshotService.CaptureAsync($".{cardClass}", 2);
+            // 固定画布按 3x 导出（宽约 1200px+），自适应画布沿用 2x
+            var filePath = await ScreenshotService.CaptureAsync($".{cardClass}", IsFixedSize ? 3 : 2);
             if (string.IsNullOrEmpty(filePath))
             {
                 await AlertService.ErrorAsync(I18n.T("Export failed"));
@@ -319,7 +485,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 bool flag = await PlatformIntegration.SaveFileAsync(fileName, filePath);
                 if (flag)
                 {
-                    await AlertService.SuccessAsync(I18n.T("Export successfully"));
+                    await AlertService.SuccessAsync(I18n.T("Saved to album"));
                     await HandleAchievements(Achievement.Export);
                 }
                 else

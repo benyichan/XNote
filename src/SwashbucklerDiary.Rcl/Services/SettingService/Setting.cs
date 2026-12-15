@@ -70,6 +70,8 @@ namespace SwashbucklerDiary.Rcl.Services
         public bool DiaryCardDefaultTitle { get; set; } = true;
         public bool OnThisDayHomeCard { get; set; } = true;
         public string TextColorPalette { get; set; } = "teal";
+        public string ShareGradientPalette { get; set; } = "aurora";
+        public string ShareImageSize { get; set; } = "auto";
         public bool OnThisDayNotificationEnabled { get; set; } = true;
         public string OnThisDayLastNotifyDate { get; set; } = string.Empty;
     }

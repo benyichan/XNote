@@ -22,7 +22,7 @@
             <MSpacer></MSpacer>
 
             <MButton Icon="true"
-                     OnClick="() => showOptions = !showOptions">
+                     OnClick="ToggleOptions">
                 <MIcon>
                     tune
                 </MIcon>
@@ -83,8 +83,15 @@
         }
 
         <div class="share-image-dialog__preview">
-            <div class="@($"share-image-card {cardClass} {cardThemeClass} sic-palette--{palette}")">
-                @if (IsArchival)
+            <div class="@($"share-image-dialog__stage {stageClass}")">
+                <div class="share-image-dialog__scaler">
+                    <div class="@($"share-image-card {cardClass} {cardThemeClass} {FixedSizeClass} sic-palette--{palette} {GradientClass}")"
+                         style="@CardSizeStyle">
+                        @if (IsGradient)
+                        {
+                            <div class="sic-panel-bg"></div>
+                        }
+                        @if (IsArchival)
                 {
                     <i class="sic-pin sic-pin--tl"></i>
                     <i class="sic-pin sic-pin--tr"></i>
@@ -121,7 +128,7 @@
                 <div class="sic-content user-select">
                     @if (enableMarkdown)
                     {
-                        <SimpleMarkdownPreview @key="@($"share-{theme}-{diary.Id}")"
+                        <SimpleMarkdownPreview @key="@($"share-{theme}-{diary.Id}-{(IsGradient ? gradientPalette : string.Empty)}")"
                                                Value="@(displayContent ?? diary.Content)"
                                                Options="_previewOptions">
                         </SimpleMarkdownPreview>
@@ -170,6 +177,8 @@
                         </div>
                     }
                 }
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -200,11 +209,35 @@
                 }
             </div>
 
-            <div class="share-image-dialog__palettes">
-                @foreach (var item in Palettes)
+            <div class="share-image-dialog__sizes">
+                @foreach (var item in Sizes)
                 {
-                    <div class="@GetPaletteDotClass(item.Id)"
-                         @onclick='() => HandlePaletteValueChanged(item.Id)'></div>
+                    <button type="button"
+                            class="@GetSizeChipClass(item.Id)"
+                            @onclick='() => HandleSizeChanged(item.Id)'>
+                        <span class="share-image-dialog__size-ratio">@item.Ratio</span>
+                        <span class="share-image-dialog__size-name">@I18n.T(item.NameKey)</span>
+                    </button>
+                }
+            </div>
+
+            <div class="share-image-dialog__palettes">
+                @if (IsGradient)
+                {
+                    @foreach (var item in GradientPalettes)
+                    {
+                        <div class="@GetGradientDotClass(item.Id)"
+                             title="@I18n.T(item.Name)"
+                             @onclick='() => HandleGradientChanged(item.Id)'></div>
+                    }
+                }
+                else
+                {
+                    @foreach (var item in Palettes)
+                    {
+                        <div class="@GetPaletteDotClass(item.Id)"
+                             @onclick='() => HandlePaletteValueChanged(item.Id)'></div>
+                    }
                 }
             </div>
 

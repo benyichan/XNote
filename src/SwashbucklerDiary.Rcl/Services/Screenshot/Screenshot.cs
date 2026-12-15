@@ -26,5 +26,10 @@ namespace SwashbucklerDiary.Rcl.Services
             // 每次截图用独立临时文件名：固定 "Screenshot.png" 时并发/连续导出会互相覆盖
             return await _appFileSystem.CreateTempFileAsync($"Screenshot_{Guid.NewGuid():N}.png", stream);
         }
+
+        public Task PrepareAsync(string cardSelector, string stageSelector)
+        {
+            return _module.PrepareShareCard(cardSelector, stageSelector);
+        }
     }
 }
