@@ -80,8 +80,8 @@
 
     .collage {
       position: relative;
-      width: min(980px, 100%);
-      height: 430px;
+      width: min(1120px, 100%);
+      height: 560px;
       margin: 56px auto 0;
     }
     .collage__card {
@@ -93,11 +93,11 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
     }
     .collage__card img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-    .collage__card--a { left: 2%; top: 90px; width: 180px; height: 300px; transform: rotate(-8deg); --frame: #2d2f36; z-index: 1; }
-    .collage__card--b { left: 19%; top: 24px; width: 185px; height: 320px; transform: rotate(-3deg); --frame: #e7a07e; z-index: 2; }
-    .collage__card--c { left: 37%; top: 76px; width: 180px; height: 305px; transform: rotate(4deg); --frame: #6f8cff; z-index: 3; }
-    .collage__card--d { left: 55%; top: 8px; width: 195px; height: 335px; transform: rotate(-2deg); --frame: #b9e6e0; z-index: 4; }
-    .collage__card--e { right: 1%; top: 58px; width: 190px; height: 330px; transform: rotate(6deg); --frame: #3f8fa6; z-index: 5; }
+    .collage__card--a { left: 0; top: 118px; width: 235px; height: 392px; transform: rotate(-8deg); --frame: #2d2f36; z-index: 1; }
+    .collage__card--b { left: 17%; top: 20px; width: 242px; height: 418px; transform: rotate(-3deg); --frame: #e7a07e; z-index: 2; }
+    .collage__card--c { left: 36%; top: 92px; width: 235px; height: 398px; transform: rotate(4deg); --frame: #6f8cff; z-index: 3; }
+    .collage__card--d { left: 54%; top: 4px; width: 254px; height: 438px; transform: rotate(-2deg); --frame: #b9e6e0; z-index: 4; }
+    .collage__card--e { right: 0; top: 70px; width: 238px; height: 412px; transform: rotate(6deg); --frame: #3f8fa6; z-index: 5; }
     .collage__tag {
       position: absolute; z-index: 8; bottom: 12px; left: 50%; transform: translateX(-50%);
       padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
@@ -178,11 +178,11 @@
       .nav__inner .pill { margin-left: auto; }
       .hero { padding-top: 76px; }
       .collage { height: 330px; }
-      .collage__card--a { left: 0; width: 145px; height: 235px; }
-      .collage__card--b { left: 16%; width: 150px; height: 250px; }
-      .collage__card--c { left: 34%; width: 145px; height: 240px; }
-      .collage__card--d { left: 52%; width: 155px; height: 260px; }
-      .collage__card--e { right: 0; width: 150px; height: 255px; }
+      .collage__card--a { left: 0; width: 190px; height: 307px; }
+      .collage__card--b { left: 16%; width: 196px; height: 327px; }
+      .collage__card--c { left: 34%; width: 190px; height: 313px; }
+      .collage__card--d { left: 52%; width: 205px; height: 340px; }
+      .collage__card--e { right: 0; width: 196px; height: 333px; }
       .showcase__grid, .about__grid { grid-template-columns: 1fr; }
       .feature-grid { grid-template-columns: repeat(2, 1fr); }
       .steps__grid { grid-template-columns: repeat(2, 1fr); }
@@ -190,8 +190,8 @@
     @media (max-width: 600px) {
       .hero h1 { font-size: 2.35rem; }
       .collage { height: 260px; overflow: hidden; }
-      .collage__card--a { left: -4%; width: 120px; height: 200px; }
-      .collage__card--b { left: 14%; width: 125px; height: 210px; }
+      .collage__card--a { left: -4%; width: 158px; height: 260px; }
+      .collage__card--b { left: 14%; width: 163px; height: 274px; }
       .collage__card--c { left: 32%; width: 120px; height: 200px; }
       .collage__card--d { left: 50%; width: 130px; height: 215px; }
       .collage__card--e { right: -4%; width: 125px; height: 205px; }
@@ -226,9 +226,9 @@
         </a>
 
         <div class="collage" aria-label="XNote 分享卡与界面预览">
-          <div class="collage__card collage__card--a"><img src="assets/share-dialog-gradient.png" alt="图片分享对话框"></div>
+          <div class="collage__card collage__card--a"><img src="assets/share-dialog-gradient-crop.png" alt="图片分享对话框"></div>
           <div class="collage__card collage__card--b"><img src="assets/share-card-3x4.png" alt="深海渐变 3:4 分享卡"></div>
-          <div class="collage__card collage__card--c"><img src="assets/share-dialog-9x16.png" alt="9:16 抖音尺寸预览"></div>
+          <div class="collage__card collage__card--c"><img src="assets/share-dialog-9x16-crop.png" alt="9:16 抖音尺寸预览"></div>
           <div class="collage__card collage__card--d"><img src="assets/share-card-3x4.png" alt="渐变卡导出样张"></div>
           <div class="collage__card collage__card--e"><img src="assets/app-icon-styles.png" alt="五套桌面图标"></div>
           <span class="collage__tag">6 种渐变 · 10 种平台尺寸 · 直接存入相册</span>
