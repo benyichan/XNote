@@ -5,388 +5,287 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>XNote — 本地日记与渐变分享卡</title>
   <meta name="description" content="XNote 是一款本地优先的开源日记应用：渐变分享卡、多平台尺寸、知识图谱、双链与块引用、修改历史、代码高亮与可切换桌面图标。">
-  <meta property="og:title" content="XNote — 记录可以很轻，分享可以很美">
+  <meta property="og:title" content="XNote — Write simply, share beautifully">
   <meta property="og:description" content="本地优先的开源日记与知识工具，带来渐变分享卡、知识图谱与双链笔记。">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235b6be8'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0e10'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%23d6e34b'/%3E%3Ctext x='34' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
   <style>
     :root {
-      --ink: #232737;
-      --muted: #6b7280;
-      --line: #e8e5f1;
-      --paper: #fbfaf8;
-      --white: #ffffff;
-      --primary: #5b6be8;
-      --primary-dark: #4453cf;
-      --mint: #2f9f8a;
-      --lavender: #e9e5ff;
-      --sky: #e7f2ff;
-      --peach: #ffe8dd;
-      --sage: #e2f4ed;
-      --shadow: 0 18px 50px rgba(48, 45, 92, 0.10);
-      --radius: 24px;
+      --bg: #0d0e10;
+      --panel: #141519;
+      --panel-2: #191a1f;
+      --line: rgba(255, 255, 255, .12);
+      --text: #ffffff;
+      --muted: #9ba0a9;
+      --faint: #6f747d;
+      --accent: #d6e34b;
+      --accent-2: #7dd3a8;
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      color: var(--ink);
-      background: var(--paper);
+      background: var(--bg);
+      color: var(--text);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
-    img { max-width: 100%; display: block; }
     a { color: inherit; text-decoration: none; }
-
-    .glow {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: .65;
-      z-index: 0;
-      pointer-events: none;
-    }
-    .glow--one { width: 460px; height: 460px; background: var(--lavender); top: -140px; left: -120px; }
-    .glow--two { width: 420px; height: 420px; background: var(--sage); top: 100px; right: -180px; }
-    .glow--three { width: 320px; height: 320px; background: var(--peach); top: 620px; left: 40%; }
-
-    .container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; position: relative; z-index: 1; }
+    img { display: block; max-width: 100%; }
+    .container { width: min(1140px, calc(100% - 40px)); margin: 0 auto; }
 
     .nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(16px);
-      background: rgba(251, 250, 248, .82);
-      border-bottom: 1px solid rgba(232, 229, 241, .8);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 14, 16, .92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
     }
-    .nav__inner { display: flex; align-items: center; gap: 24px; min-height: 68px; }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; }
-    .brand__mark {
-      width: 34px; height: 34px; border-radius: 11px;
-      display: grid; place-items: center;
-      background: linear-gradient(135deg, #7e8cff, #b78cf0);
-      color: #fff; font-size: 1rem; font-weight: 800;
-      box-shadow: 0 6px 16px rgba(91, 107, 232, .28);
+    .nav__inner { display: flex; align-items: center; gap: 28px; height: 66px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.01em; }
+    .brand__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 18px rgba(214, 227, 75, .45); }
+    .nav__links { display: flex; gap: 26px; margin-left: auto; font-size: 13px; color: var(--muted); }
+    .nav__links a:hover { color: var(--text); }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: #fff; color: #0d0e10; border-radius: 999px;
+      padding: 9px 20px; font-size: 13px; font-weight: 700;
+      transition: transform .2s, opacity .2s;
     }
-    .nav__links { display: flex; gap: 22px; margin-left: auto; font-size: .92rem; color: var(--muted); }
-    .nav__links a:hover { color: var(--primary); }
-    .nav__cta {
-      padding: 8px 18px; border-radius: 999px;
-      background: var(--ink); color: #fff !important;
-      font-size: .9rem; font-weight: 600;
-    }
-    .nav__cta:hover { background: var(--primary); }
+    .pill:hover { transform: translateY(-1px); opacity: .9; }
+    .pill--small { padding: 7px 16px; }
 
-    .hero { padding: 92px 0 72px; }
-    .hero__grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 60px; align-items: center; }
-    .eyebrow {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      background: rgba(91, 107, 232, .10); color: var(--primary-dark);
-      font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-      margin: 0 0 20px;
+    .hero { text-align: center; padding: 112px 0 30px; }
+    .hero h1 {
+      margin: 0 auto 22px; max-width: 900px;
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
+      line-height: 1.08; letter-spacing: -.055em; font-weight: 800;
     }
-    h1 { font-size: clamp(2.5rem, 5.2vw, 4.2rem); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 22px; font-weight: 800; }
-    h1 em { font-style: normal; background: linear-gradient(110deg, #6272e8 10%, #9d7be8 55%, #d97fa6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .lede { font-size: 1.08rem; color: var(--muted); max-width: 34rem; margin: 0 0 30px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 13px 24px; border-radius: 999px; font-weight: 700; font-size: .95rem;
-      transition: transform .2s, box-shadow .2s, background .2s;
+    .hero__sub { margin: 0 auto 26px; max-width: 620px; color: var(--muted); font-size: 1.02rem; }
+    .hero__sub em { font-style: normal; color: var(--accent); }
+    .hero__sub b { color: var(--accent-2); font-weight: 500; }
+    .download-badge {
+      width: fit-content; margin: 0 auto;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 22px 10px 12px; border-radius: 14px;
+      background: #fff; color: #111; box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
     }
-    .btn:hover { transform: translateY(-2px); }
-    .btn--primary { background: var(--primary); color: #fff; box-shadow: 0 12px 28px rgba(91, 107, 232, .3); }
-    .btn--primary:hover { background: var(--primary-dark); }
-    .btn--ghost { background: #fff; border: 1px solid var(--line); }
-    .btn--ghost:hover { box-shadow: var(--shadow); }
-    .fineprint { margin: 18px 0 0; font-size: .82rem; color: #8b90a0; }
+    .download-badge__glyph {
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid #ddd;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+    .download-badge span { display: block; font-size: 10px; line-height: 1.1; text-align: left; color: #555; }
+    .download-badge strong { display: block; font-size: 15px; line-height: 1.25; }
 
-    .hero__visual { position: relative; display: grid; place-items: center; }
-    .hero__halo {
-      position: absolute; width: 92%; aspect-ratio: 1; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(185, 199, 255, .75), rgba(255, 208, 231, .45) 58%, rgba(255, 255, 255, 0) 72%);
-      transform: rotate(-12deg);
+    .collage {
+      position: relative;
+      width: min(980px, 100%);
+      height: 430px;
+      margin: 56px auto 0;
     }
-    .hero__card {
-      position: relative; width: min(330px, 78%);
-      border-radius: 28px; overflow: hidden;
-      box-shadow: 0 30px 70px rgba(59, 55, 110, .24);
-      transform: rotate(3deg);
-      border: 6px solid rgba(255,255,255,.9);
-      background: #fff;
+    .collage__card {
+      position: absolute;
+      border: 4px solid var(--frame, #444);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
     }
-    .hero__card img { width: 100%; height: auto; }
-    .hero__chip {
-      position: absolute; z-index: 2;
-      padding: 10px 16px; border-radius: 999px;
-      background: rgba(255,255,255,.94); box-shadow: 0 10px 30px rgba(40,40,80,.14);
-      font-size: .8rem; font-weight: 700; color: var(--primary-dark);
+    .collage__card img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .collage__card--a { left: 2%; top: 90px; width: 180px; height: 300px; transform: rotate(-8deg); --frame: #2d2f36; z-index: 1; }
+    .collage__card--b { left: 19%; top: 24px; width: 185px; height: 320px; transform: rotate(-3deg); --frame: #e7a07e; z-index: 2; }
+    .collage__card--c { left: 37%; top: 76px; width: 180px; height: 305px; transform: rotate(4deg); --frame: #6f8cff; z-index: 3; }
+    .collage__card--d { left: 55%; top: 8px; width: 195px; height: 335px; transform: rotate(-2deg); --frame: #b9e6e0; z-index: 4; }
+    .collage__card--e { right: 1%; top: 58px; width: 190px; height: 330px; transform: rotate(6deg); --frame: #3f8fa6; z-index: 5; }
+    .collage__tag {
+      position: absolute; z-index: 8; bottom: 12px; left: 50%; transform: translateX(-50%);
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(13, 14, 16, .82); color: var(--muted); font-size: 11px; white-space: nowrap;
     }
-    .hero__chip--top { top: 6%; left: -2%; transform: rotate(-8deg); }
-    .hero__chip--bottom { bottom: 8%; right: -4%; transform: rotate(6deg); color: var(--mint); }
 
-    .strip {
-      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-      background: rgba(255,255,255,.55);
-    }
-    .strip__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 26px 0; text-align: center; }
-    .strip__item strong { display: block; font-size: 1.05rem; }
-    .strip__item span { font-size: .82rem; color: var(--muted); }
+    .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 26px; }
+    .strip__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 24px 0; text-align: center; }
+    .strip__item strong { display: block; font-size: .96rem; }
+    .strip__item span { font-size: .78rem; color: var(--muted); }
 
-    section { padding: 88px 0; }
-    .section-head { max-width: 720px; margin-bottom: 38px; }
-    .section-head h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); letter-spacing: -.03em; line-height: 1.2; margin: 0 0 12px; }
+    section { padding: 92px 0; }
+    .section-head { max-width: 700px; margin-bottom: 38px; }
+    .section-head h2 { font-size: clamp(1.8rem, 3.5vw, 2.55rem); letter-spacing: -.04em; line-height: 1.2; margin: 0 0 12px; }
     .section-head p { color: var(--muted); margin: 0; }
 
-    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .feature {
-      background: rgba(255,255,255,.86); border: 1px solid rgba(232,229,241,.9);
-      border-radius: var(--radius); padding: 28px; box-shadow: 0 8px 30px rgba(48,45,92,.05);
-      transition: transform .2s, box-shadow .2s;
+      padding: 26px; border-radius: var(--radius);
+      background: var(--panel); border: 1px solid var(--line);
     }
-    .feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-    .feature__badge {
-      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
-      font-weight: 800; font-size: .85rem; color: #fff; margin-bottom: 18px;
-    }
-    .feature h3 { margin: 0 0 8px; font-size: 1.12rem; }
-    .feature p { margin: 0; color: var(--muted); font-size: .92rem; }
-    .c-aurora { background: linear-gradient(135deg, #6f8cff, #b081ff); }
-    .c-mint { background: linear-gradient(135deg, #22857c, #0b4047); }
-    .c-peach { background: linear-gradient(135deg, #ff8a5c, #ff6f9c); }
-    .c-sky { background: linear-gradient(135deg, #4da8da, #6f8cff); }
-    .c-sage { background: linear-gradient(135deg, #40b98a, #8fce9d); }
-    .c-ink { background: linear-gradient(135deg, #2b2b35, #5a4aa3); }
+    .feature__num { color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .14em; }
+    .feature h3 { margin: 14px 0 8px; font-size: 1.04rem; }
+    .feature p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .feature code, .showcase code { color: var(--accent-2); font-size: .92em; }
 
-    .showcase { background: linear-gradient(180deg, rgba(233,229,255,.45), rgba(255,255,255,0) 60%); }
-    .showcase__grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 46px; align-items: start; }
-    .showcase__copy h3 { font-size: 1.55rem; margin: 0 0 12px; }
+    .showcase { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .showcase__grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: start; }
+    .showcase h2 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); letter-spacing: -.035em; margin: 0 0 16px; }
     .showcase__copy p { color: var(--muted); }
-    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
-    .swatch { width: 44px; height: 44px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 6px 16px rgba(40,40,80,.12); }
-    .s-aurora { background: linear-gradient(135deg, #b4c2ff, #d8c3ff 45%, #ffcde2); }
-    .s-mist { background: linear-gradient(140deg, #f1f3f8, #e9ebf3 40%, #ddd8f1); }
-    .s-deep { background: linear-gradient(150deg, #22857c, #13595a 45%, #082c33); }
-    .s-peach { background: linear-gradient(135deg, #ffd4ac, #ffaab8 52%, #ffb5de); }
-    .s-lime { background: linear-gradient(140deg, #c6f3c6, #a8ead8 45%, #bcd8ff); }
-    .s-dusk { background: linear-gradient(150deg, #5a4aa3, #7b4fa2 45%, #2f2454); }
-    .ratio-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .ratio { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: .8rem; font-weight: 600; }
-    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .gallery figure {
-      margin: 0; padding: 12px; border-radius: 26px; background: rgba(255,255,255,.85);
-      border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(48,45,92,.07);
-    }
-    .gallery img { width: 100%; border-radius: 18px; }
-    .gallery figcaption { padding: 10px 6px 2px; font-size: .85rem; color: var(--muted); }
+    .swatches { display: flex; gap: 8px; margin: 24px 0; }
+    .swatch { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2); }
+    .s1 { background: linear-gradient(135deg, #b4c2ff, #d8c3ff 45%, #ffcde2); }
+    .s2 { background: linear-gradient(140deg, #f1f3f8, #ddd8f1); }
+    .s3 { background: linear-gradient(150deg, #22857c, #082c33); }
+    .s4 { background: linear-gradient(135deg, #ffd4ac, #ffb5de); }
+    .s5 { background: linear-gradient(140deg, #c6f3c6, #bcd8ff); }
+    .s6 { background: linear-gradient(150deg, #5a4aa3, #2f2454); }
+    .ratios { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ratio { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: .74rem; color: var(--muted); }
+
+    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .gallery figure { margin: 0; padding: 10px; border-radius: 20px; background: var(--panel-2); border: 1px solid var(--line); }
     .gallery figure:first-child { grid-column: span 2; }
-    .gallery figure:first-child img { max-height: 520px; object-fit: contain; object-position: top; }
+    .gallery img { width: 100%; border-radius: 13px; max-height: 430px; object-fit: contain; object-position: top; }
+    .gallery figcaption { padding: 9px 5px 2px; color: var(--muted); font-size: .78rem; }
 
-    .steps__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
-    .step {
-      position: relative; padding: 26px 22px; border-radius: 22px;
-      background: #fff; border: 1px solid var(--line);
-    }
-    .step::before {
-      counter-increment: step; content: "0" counter(step);
-      display: block; font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-bottom: 10px;
-    }
-    .step h3 { margin: 0 0 6px; font-size: 1.02rem; }
-    .step p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .steps__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: step; }
+    .step { padding: 24px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+    .step::before { counter-increment: step; content: "0" counter(step); display: block; color: var(--accent); font-weight: 700; font-size: 1.2rem; margin-bottom: 10px; }
+    .step h3 { margin: 0 0 6px; font-size: 1rem; }
+    .step p { margin: 0; color: var(--muted); font-size: .86rem; }
 
-    .about { background: #22263a; color: #f5f4fb; }
-    .about .section-head h2 { color: #fff; }
-    .about .section-head p { color: #b9bed2; }
-    .about__grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 38px; align-items: center; }
-    .about__list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
-    .about__list li { padding-left: 22px; position: relative; color: #d9dced; font-size: .95rem; }
-    .about__list li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: #9d9cf0; }
-    .about__list li strong { color: #fff; margin-right: 4px; }
-    .credit { margin: 26px 0 0; font-size: .82rem; color: #9298ae; line-height: 1.7; }
-    .about__badge {
-      padding: 28px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-    }
-    .about__badge strong { font-size: 2.6rem; display: block; letter-spacing: -.04em; }
-    .about__badge span { color: #b9bed2; font-size: .88rem; }
+    .about__grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 40px; align-items: center; }
+    .about__list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+    .about__list li { color: var(--muted); font-size: .92rem; padding-left: 18px; position: relative; }
+    .about__list li::before { content: ""; position: absolute; left: 0; top: .75em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .about__list strong { color: #fff; margin-right: 4px; }
+    .credit { margin-top: 24px; font-size: .78rem; color: var(--faint); }
+    .license { padding: 30px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .license strong { display: block; font-size: 2rem; letter-spacing: -.04em; }
+    .license span { color: var(--muted); font-size: .82rem; }
 
-    .cta { text-align: center; }
-    .cta__panel {
-      border-radius: 36px; padding: 64px 30px;
-      background: linear-gradient(135deg, #e9e5ff, #e6f6f0 55%, #ffe9dd);
-    }
-    .cta h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin: 0 0 12px; letter-spacing: -.03em; }
-    .cta p { color: #5d6272; margin: 0 auto 26px; max-width: 520px; }
+    .cta { padding-top: 60px; }
+    .cta__panel { padding: 64px 24px; text-align: center; border: 1px solid var(--line); border-radius: 28px; background: var(--panel); }
+    .cta h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); letter-spacing: -.04em; margin: 0 0 12px; }
+    .cta p { color: var(--muted); margin: 0 auto 26px; max-width: 520px; }
+    .cta__actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .pill--outline { background: transparent; color: #fff; border: 1px solid var(--line); }
 
-    footer { border-top: 1px solid var(--line); padding: 30px 0 40px; color: var(--muted); font-size: .84rem; }
-    .footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
-    footer a { color: var(--primary-dark); }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--faint); font-size: .78rem; }
+    .footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: #fff; }
 
     @media (max-width: 900px) {
-      .hero { padding-top: 60px; }
-      .hero__grid, .showcase__grid, .about__grid { grid-template-columns: 1fr; }
-      .hero__visual { order: -1; }
-      .hero__card { width: min(310px, 72%); }
+      .nav__links { display: none; }
+      .nav__inner .pill { margin-left: auto; }
+      .hero { padding-top: 76px; }
+      .collage { height: 330px; }
+      .collage__card--a { left: 0; width: 145px; height: 235px; }
+      .collage__card--b { left: 16%; width: 150px; height: 250px; }
+      .collage__card--c { left: 34%; width: 145px; height: 240px; }
+      .collage__card--d { left: 52%; width: 155px; height: 260px; }
+      .collage__card--e { right: 0; width: 150px; height: 255px; }
+      .showcase__grid, .about__grid { grid-template-columns: 1fr; }
       .feature-grid { grid-template-columns: repeat(2, 1fr); }
       .steps__grid { grid-template-columns: repeat(2, 1fr); }
-      .strip__grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 600px) {
-      .nav__links { display: none; }
-      .nav__cta { margin-left: auto; }
-      .feature-grid, .steps__grid, .gallery { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.35rem; }
+      .collage { height: 260px; overflow: hidden; }
+      .collage__card--a { left: -4%; width: 120px; height: 200px; }
+      .collage__card--b { left: 14%; width: 125px; height: 210px; }
+      .collage__card--c { left: 32%; width: 120px; height: 200px; }
+      .collage__card--d { left: 50%; width: 130px; height: 215px; }
+      .collage__card--e { right: -4%; width: 125px; height: 205px; }
+      .feature-grid, .steps__grid, .gallery, .strip__grid { grid-template-columns: 1fr; }
       .gallery figure:first-child { grid-column: auto; }
-      section { padding: 64px 0; }
-      .hero__chip { font-size: .7rem; padding: 8px 12px; }
+      section { padding: 66px 0; }
     }
   </style>
 </head>
 <body>
-  <div class="glow glow--one"></div>
-  <div class="glow glow--two"></div>
-  <div class="glow glow--three"></div>
-
   <header class="nav">
     <div class="container nav__inner">
-      <a class="brand" href="#top"><span class="brand__mark">X</span> XNote</a>
+      <a class="brand" href="#top"><span class="brand__dot"></span> XNote</a>
       <nav class="nav__links">
-        <a href="#features">特色功能</a>
-        <a href="#share">分享卡</a>
-        <a href="#guide">如何使用</a>
-        <a href="#about">关于</a>
+        <a href="#features">Features</a>
+        <a href="#share">Showcase</a>
+        <a href="#guide">How it works</a>
+        <a href="#about">About</a>
       </nav>
-      <a class="nav__cta" href="https://github.com/benyichan/XNote">GitHub</a>
+      <a class="pill pill--small" href="https://github.com/benyichan/XNote/releases">Download</a>
     </div>
   </header>
 
   <main>
     <section class="hero" id="top">
-      <div class="container hero__grid">
-        <div>
-          <p class="eyebrow">XNote · Local-first diary</p>
-          <h1>记录可以很轻，<br><em>分享可以很美。</em></h1>
-          <p class="lede">一款本地优先的开源日记与知识工具。用 Markdown 安静地写，用双链把想法连起来，再把任意一篇日记变成适合各平台的高清渐变卡片。</p>
-          <div class="actions">
-            <a class="btn btn--primary" href="https://github.com/benyichan/XNote/releases">下载 Android 版本</a>
-            <a class="btn btn--ghost" href="https://github.com/benyichan/XNote#readme">阅读文档与源码</a>
-          </div>
-          <p class="fineprint">开源 AGPL-3.0 · 数据默认只留在本机 · 支持 12 种界面语言</p>
-        </div>
-        <div class="hero__visual">
-          <div class="hero__halo"></div>
-          <span class="hero__chip hero__chip--top">深海 · 3:4 小红书</span>
-          <div class="hero__card">
-            <img src="assets/share-card-3x4.png" alt="XNote 深海配色 3:4 渐变分享卡导出样张">
-          </div>
-          <span class="hero__chip hero__chip--bottom">6 种渐变 · 10 种尺寸</span>
+      <div class="container">
+        <h1>Write simply.<br>Share beautifully.</h1>
+        <p class="hero__sub">XNote 是一款<em>本地优先</em>的开源日记。用双链把想法连起来，再用<b>渐变分享卡</b>把任意一篇日记送进合适的平台。</p>
+        <a class="download-badge" href="https://github.com/benyichan/XNote/releases">
+          <span class="download-badge__glyph">XN</span>
+          <span><span>GET IT FOR</span><strong>Android · APK</strong></span>
+        </a>
+
+        <div class="collage" aria-label="XNote 分享卡与界面预览">
+          <div class="collage__card collage__card--a"><img src="assets/share-dialog-gradient.png" alt="图片分享对话框"></div>
+          <div class="collage__card collage__card--b"><img src="assets/share-card-3x4.png" alt="深海渐变 3:4 分享卡"></div>
+          <div class="collage__card collage__card--c"><img src="assets/share-dialog-9x16.png" alt="9:16 抖音尺寸预览"></div>
+          <div class="collage__card collage__card--d"><img src="assets/share-card-3x4.png" alt="渐变卡导出样张"></div>
+          <div class="collage__card collage__card--e"><img src="assets/app-icon-styles.png" alt="五套桌面图标"></div>
+          <span class="collage__tag">6 种渐变 · 10 种平台尺寸 · 直接存入相册</span>
         </div>
       </div>
     </section>
 
     <div class="strip">
       <div class="container strip__grid">
-        <div class="strip__item"><strong>本地优先</strong><span>SQLite 本地库 · 零收集</span></div>
-        <div class="strip__item"><strong>知识连接</strong><span>双链 · 块引用 · 图谱</span></div>
-        <div class="strip__item"><strong>排版自由</strong><span>Markdown · 公式 · 高亮</span></div>
-        <div class="strip__item"><strong>一键分享</strong><span>渐变卡 · 社交平台尺寸</span></div>
+        <div class="strip__item"><strong>Local-first</strong><span>数据默认只在本机</span></div>
+        <div class="strip__item"><strong>Connected</strong><span>双链 · 块引用 · 图谱</span></div>
+        <div class="strip__item"><strong>Markdown</strong><span>公式 · 代码高亮 · 图表</span></div>
+        <div class="strip__item"><strong>Open source</strong><span>AGPL-3.0 · 12 种语言</span></div>
       </div>
     </div>
 
     <section id="features">
       <div class="container">
         <div class="section-head">
-          <h2>为「写下来」之后的事而设计</h2>
-          <p>从一条随手记，到一张可分享的知识卡片。XNote 的特色功能围绕记录、连接、回顾与表达展开。</p>
+          <h2>Built for what happens after you write.</h2>
+          <p>写下、连接、回顾、分享。XNote 把一条日记变成可以长期使用的知识资产。</p>
         </div>
         <div class="feature-grid">
-          <article class="feature">
-            <div class="feature__badge c-aurora">01</div>
-            <h3>渐变分享卡</h3>
-            <p>极光、晨雾、深海、蜜桃、青柠、暮紫 6 套渐变；渐变外框配圆角内卡，浅色白底与深色玻璃质感自由切换。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-sky">02</div>
-            <h3>多平台画布尺寸</h3>
-            <p>1:1、3:4、3:5、4:3、7:5、9:16、16:9、12:16、A4、PDF 双列，以及自适应长图；预览自动缩放，文字智能收缩。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-mint">03</div>
-            <h3>知识图谱与双链</h3>
-            <p><code>[[双链]]</code> 把笔记连成网络；知识图谱支持双指捏合、滚轮缩放与拖动平移，点节点直接打开原文。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-peach">04</div>
-            <h3>块引用与内容原子化</h3>
-            <p>用块引用与嵌入重组已有内容，让一段文字在多篇日记里保持同一份来源，修改时不必到处复制粘贴。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-sage">05</div>
-            <h3>修改历史</h3>
-            <p>自动保留版本记录，随时对比与还原，放心把想法先写下来再慢慢打磨。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-ink">06</div>
-            <h3>代码高亮与公式</h3>
-            <p>分享卡里的 Markdown 标题、加粗、行内代码、引用块都有跟随配色的高亮样式，数学公式与图表一并还原。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-aurora">07</div>
-            <h3>桌面图标随心换</h3>
-            <p>青绿、靛蓝、暖橙、午夜、樱粉 5 套图标，运行时切换并自动对齐系统桌面入口。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-mint">08</div>
-            <h3>某年今日与提醒</h3>
-            <p>按年份回看同一天的日记，首页轻画廊与每日本地提醒，让旧记录重新被看见。</p>
-          </article>
-          <article class="feature">
-            <div class="feature__badge c-sky">09</div>
-            <h3>直接存进相册</h3>
-            <p>Android 上点保存即写入系统相册的 <code>Pictures/XNote</code>，不再反复选择存储位置；也可直接调起系统分享。</p>
-          </article>
+          <article class="feature"><div class="feature__num">01</div><h3>渐变分享卡</h3><p>极光、晨雾、深海、蜜桃、青柠、暮紫 6 套渐变；白底浅色卡与玻璃质感深色卡自由切换。</p></article>
+          <article class="feature"><div class="feature__num">02</div><h3>多平台尺寸</h3><p>1:1、3:4、3:5、4:3、7:5、9:16、16:9、12:16、A4、PDF 双列，外加自适应长图。</p></article>
+          <article class="feature"><div class="feature__num">03</div><h3>知识图谱</h3><p><code>[[双链]]</code> 自动生成节点与连线；支持双指捏合、滚轮缩放、拖动平移与节点直达。</p></article>
+          <article class="feature"><div class="feature__num">04</div><h3>块引用与嵌入</h3><p><code>![[日记#^块ID]]</code> 让一段内容在多篇日记里保持唯一来源，修改一处即可同步。</p></article>
+          <article class="feature"><div class="feature__num">05</div><h3>修改历史</h3><p>自动保留版本记录，随时查看并确认还原，先写下来再慢慢打磨。</p></article>
+          <article class="feature"><div class="feature__num">06</div><h3>代码高亮</h3><p>阅读页与分享卡都提供语法高亮；强调色跟随所选渐变方案自动调整。</p></article>
+          <article class="feature"><div class="feature__num">07</div><h3>桌面图标</h3><p>青绿、靛蓝、暖橙、午夜、樱粉 5 套图标，运行时切换桌面入口。</p></article>
+          <article class="feature"><div class="feature__num">08</div><h3>某年今日</h3><p>按年份回看同一天的日记，首页轻画廊与每日本地提醒，让旧记录重新被看见。</p></article>
+          <article class="feature"><div class="feature__num">09</div><h3>直接存相册</h3><p>Android 上点保存即写入 <code>Pictures/XNote</code>，不再选择存储位置；也可直接调起系统分享。</p></article>
         </div>
       </div>
     </section>
 
     <section class="showcase" id="share">
       <div class="container showcase__grid">
-        <div class="showcase__copy">
-          <h2>一张卡片，适配每个平台</h2>
-          <p>选中「渐变」主题后，底部色板就是 6 套渐变方案。深色方案自带玻璃质感内卡与浅色文字，浅色方案保持白色内卡的高可读性。</p>
+        <div>
+          <h2>One card.<br>Every platform.</h2>
+          <p>选中渐变主题后，底部色板就是 6 套方案。深色方案自带玻璃内卡与浅字，浅色方案保持白底高可读性。</p>
           <div class="swatches" aria-label="六种渐变配色">
-            <span class="swatch s-aurora" title="极光"></span>
-            <span class="swatch s-mist" title="晨雾"></span>
-            <span class="swatch s-deep" title="深海"></span>
-            <span class="swatch s-peach" title="蜜桃"></span>
-            <span class="swatch s-lime" title="青柠"></span>
-            <span class="swatch s-dusk" title="暮紫"></span>
+            <span class="swatch s1"></span><span class="swatch s2"></span><span class="swatch s3"></span>
+            <span class="swatch s4"></span><span class="swatch s5"></span><span class="swatch s6"></span>
           </div>
-          <p>尺寸条覆盖主流社交平台比例，长文会自动收缩字号；9:16 竖版可以完整展示公式、流程图与落款。</p>
-          <div class="ratio-list">
-            <span class="ratio">1:1 正方形</span><span class="ratio">3:4 小红书</span><span class="ratio">3:5 长文</span>
-            <span class="ratio">4:3 Instagram</span><span class="ratio">7:5 Pinterest</span><span class="ratio">9:16 抖音</span>
-            <span class="ratio">16:9 YouTube</span><span class="ratio">12:16 微博</span><span class="ratio">210:297 A4</span>
-            <span class="ratio">105:297 PDF 双列</span>
+          <p>尺寸条覆盖主流社交比例。长文自动收缩字号，预览等比缩放；导出固定画布按 3 倍渲染，3:4 实测 3300×4397。</p>
+          <div class="ratios">
+            <span class="ratio">1:1</span><span class="ratio">3:4</span><span class="ratio">3:5</span><span class="ratio">4:3</span>
+            <span class="ratio">7:5</span><span class="ratio">9:16</span><span class="ratio">16:9</span><span class="ratio">12:16</span>
+            <span class="ratio">210:297</span><span class="ratio">105:297</span>
           </div>
         </div>
         <div class="gallery">
-          <figure>
-            <img src="assets/share-dialog-gradient.png" alt="XNote 图片分享对话框：主题缩略图、尺寸条与渐变配色">
-            <figcaption>分享对话框：主题、尺寸与配色一目了然</figcaption>
-          </figure>
-          <figure>
-            <img src="assets/share-card-3x4.png" alt="深海渐变 3:4 分享卡导出图片">
-            <figcaption>深海 · 3:4 导出样张，直接保存到手机相册</figcaption>
-          </figure>
-          <figure>
-            <img src="assets/share-dialog-9x16.png" alt="9:16 竖版预览，可完整显示脑图内容">
-            <figcaption>9:16 竖版：完整展示脑图与长文内容</figcaption>
-          </figure>
-          <figure>
-            <img src="assets/app-icon-styles.png" alt="五套 XNote 桌面图标预览">
-            <figcaption>五套可切换的桌面图标</figcaption>
-          </figure>
+          <figure><img src="assets/share-dialog-gradient.png" alt="分享对话框：主题、尺寸与配色"><figcaption>分享对话框 · 主题 / 尺寸 / 配色一目了然</figcaption></figure>
+          <figure><img src="assets/share-card-3x4.png" alt="深海配色 3:4 导出样张"><figcaption>深海 · 3:4 · 直接存入相册</figcaption></figure>
+          <figure><img src="assets/share-dialog-9x16.png" alt="9:16 竖版预览"><figcaption>9:16 · 完整展示脑图与公式</figcaption></figure>
+          <figure><img src="assets/app-icon-styles.png" alt="五套可切换桌面图标"><figcaption>五套可切换的桌面图标</figcaption></figure>
         </div>
       </div>
     </section>
@@ -394,34 +293,34 @@
     <section id="guide">
       <div class="container">
         <div class="section-head">
-          <h2>四步，把文字变成作品</h2>
+          <h2>Four steps, start to share.</h2>
           <p>不需要设计基础。写下内容，选一个配色和尺寸，剩下的交给 XNote。</p>
         </div>
         <div class="steps__grid">
-          <div class="step"><h3>写下日记</h3><p>Markdown 即时渲染，公式、代码、图片与双链都能写进同一篇。</p></div>
-          <div class="step"><h3>选渐变与尺寸</h3><p>在图片分享对话框切换 6 套渐变，挑选目标平台的画布比例。</p></div>
-          <div class="step"><h3>预览微调</h3><p>日期、天气心情地点、标签与落款可逐项开关，预览即所得。</p></div>
-          <div class="step"><h3>保存或分享</h3><p>一键存入系统相册，或调起系统分享发给朋友与社交平台。</p></div>
+          <div class="step"><h3>写下日记</h3><p>Markdown 即时渲染，公式、代码、图片与双链写进同一篇。</p></div>
+          <div class="step"><h3>选渐变与尺寸</h3><p>6 套渐变，10 种平台画布比例，还有自适应长图。</p></div>
+          <div class="step"><h3>预览微调</h3><p>日期、天气心情地点、标签、落款可逐项开关。</p></div>
+          <div class="step"><h3>保存或分享</h3><p>一键存入系统相册，或调起系统分享给朋友与平台。</p></div>
         </div>
       </div>
     </section>
 
-    <section class="about" id="about">
+    <section id="about">
       <div class="container about__grid">
         <div>
           <div class="section-head">
-            <h2>关于 XNote：本地优先，开源可自建</h2>
-            <p>XNote 做的是一件很朴素的事：让文字留在自己的设备上，同时拥有通向知识与分享的工具。写、整理、回顾、导出，每一步都不需要把内容交给云端。</p>
+            <h2>About XNote.</h2>
+            <p>让文字留在自己的设备上，同时拥有通向知识与分享的工具。写、整理、回顾、导出，都不需要把内容交给云端。</p>
           </div>
           <ul class="about__list">
-            <li><strong>写</strong>：Markdown 即时渲染，公式、代码、图片与双链写到一起。</li>
-            <li><strong>连</strong>：双链、块引用与知识图谱，把零散记录织成自己的网络。</li>
-            <li><strong>看</strong>：修改历史、某年今日与每日提醒，让旧笔记重新被看见。</li>
-            <li><strong>分享</strong>：渐变卡片适配各平台比例，直接存入相册或一键分享。</li>
+            <li><strong>写</strong>Markdown 即时渲染，公式与代码一并保留。</li>
+            <li><strong>连</strong>双链、块引用与知识图谱织成个人网络。</li>
+            <li><strong>看</strong>修改历史、某年今日与每日提醒。</li>
+            <li><strong>分享</strong>渐变卡片适配各平台，直接存入相册。</li>
           </ul>
-          <p class="credit">基于侠客日记（SwashbucklerDiary）v1.31.5 二次开发，感谢上游项目与作者提供的基础。完整版权与许可证声明见仓库 NOTICE.md 与 UPSTREAM.md。</p>
+          <p class="credit">基于侠客日记（SwashbucklerDiary）v1.31.5 二次开发，感谢上游项目与作者。完整版权与许可证声明见仓库 NOTICE.md 与 UPSTREAM.md。</p>
         </div>
-        <div class="about__badge">
+        <div class="license">
           <strong>AGPL-3.0</strong>
           <span>完整源码公开，不附加额外限制<br>© 上游作者与贡献者；修改部分 © 2026 benyichan</span>
         </div>
@@ -431,11 +330,11 @@
     <section class="cta">
       <div class="container">
         <div class="cta__panel">
-          <h2>把想法写下来，再让它被看见</h2>
-          <p>查看源码、下载最新 APK，或者从README 开始了解构建与数据来源。</p>
-          <div class="actions" style="justify-content:center">
-            <a class="btn btn--primary" href="https://github.com/benyichan/XNote">前往 GitHub 仓库</a>
-            <a class="btn btn--ghost" href="https://github.com/benyichan/XNote/releases">查看 Releases</a>
+          <h2>Write simply. Share beautifully.</h2>
+          <p>查看源码、下载最新 APK，或者从 README 开始了解构建方式与数据来源。</p>
+          <div class="cta__actions">
+            <a class="pill" href="https://github.com/benyichan/XNote">GitHub Repository</a>
+            <a class="pill pill--outline" href="https://github.com/benyichan/XNote/releases">Releases</a>
           </div>
         </div>
       </div>
@@ -445,7 +344,7 @@
   <footer>
     <div class="container footer__inner">
       <span>XNote · 本地优先的开源日记 · <a href="https://github.com/benyichan/XNote">GitHub</a></span>
-      <span>基于 <a href="https://github.com/Yu-Core/SwashbucklerDiary">侠客日记 SwashbucklerDiary</a> v1.31.5 · AGPL-3.0</span>
+      <span>基于 <a href="https://github.com/Yu-Core/SwashbucklerDiary">SwashbucklerDiary</a> v1.31.5 · AGPL-3.0</span>
     </div>
   </footer>
 </body>
