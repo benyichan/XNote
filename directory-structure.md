@@ -4,6 +4,7 @@ SwashbucklerDiary/
 ├── .gitattributes               # Git 属性文件 (定义 git 行为，如换行、差异显示等)
 ├── .gitignore                   # Git 忽略规则 —— 指定不纳入版本控制的文件/目录
 ├── .github/                     # GitHub 相关配置（CI／Release／Issue 模板等）
+├── docs/                        # GitHub Pages 落地页 (index.html) 与 README 截图素材 (assets/)
 ├── res/                         # 项目资源 (resource) —— 比如截图、图片等静态资源
 ├── src/
 │   ├── Maui.Essentials              # 移植 MAUI 上的一些功能

@@ -1,42 +1,27 @@
-# SwashbucklerDiary 下载指南
-以 `1.0.0` 为例，请根据您的设备系统类型选择合适的安装包格式进行下载：
+# XNote 下载与安装指南
 
+> XNote 是基于侠客日记（SwashbucklerDiary）v1.31.5 的二次开发版本，Android 包名 `com.benyi.xnote`，可与官方版共存安装。源码与许可证见 [README.md](./README.md)。
 
-## Android 系统
-- **SwashbucklerDiary-1.0.0-android-arm64.apk**  
-  - 64位 ARM 架构设备 (主流安卓手机)  
-  - 安装前需在系统设置中开启 **"允许未知来源应用"**
-- **SwashbucklerDiary-1.0.0-android-x86_64.apk**  
-  - 64位 x86 架构设备 (部分安卓平板/Intel 设备)  
-  - 同样需开启 **"允许未知来源应用"**
+## Android（当前主要交付平台）
 
-## iOS 系统
-- **SwashbucklerDiary-1.0.0-ios-arm64.ipa**  
-  - 64位 ARM 架构设备 (iPhone/iPad)  
-  - 注：此为未签名测试包，尚未进行真机验证
+- 在本仓库 [Releases](https://github.com/benyichan/XNote/releases) 下载最新 `XNote-v*-Signed.apk`。当前本地验收版本为 `XNote-v0.1.3-Signed.apk`（约 88 MB，Android 8.0 / API 26 及以上）。
+- 安装前在系统中允许「未知来源应用」安装；首次启动需阅读并同意 XNote 的用户协议与隐私政策。
+- 已交付 APK 使用本地 debug 证书签名，适合自安装与验证，**不代表发布级签名**。如从旧版 XNote 覆盖安装失败（签名不同），需先卸载旧版；卸载会清除本机日记数据，请先备份。
+- 同签名的后续版本覆盖安装会保留数据。
 
-## Linux 系统
-- **SwashbucklerDiary-1.0.0-linux-x64.deb**  
-  - Debian/Ubuntu 等基于 Debian 的发行版  
-  - 支持 64 位 x86 架构
-- **SwashbucklerDiary-1.0.0-linux-x64.rpm**  
-  - Fedora/CentOS/RHEL 等基于 RPM 的发行版  
-  - 支持 64 位 x86 架构
+XNote v0.1.3 包含：渐变分享卡（6 配色 × 10 平台尺寸）、知识图谱缩放平移、双链与块引用/嵌入、修改历史、代码高亮、5 套可切换桌面图标、某年今日与提醒，以及 Android 图片直接保存到相册。
 
-## macOS 系统
-- **SwashbucklerDiary-1.0.0-maccatalyst-arm64.pkg**  
-  - Apple Silicon 芯片设备 (M1/M2 等)  
-- **SwashbucklerDiary-1.0.0-maccatalyst-x64.pkg**  
-  - Intel 芯片设备  
+## 其它平台
 
-## Windows 系统
-- **SwashbucklerDiary-1.0.0-windows-x64.Msix**  
-  - Windows 10/11 (64位) 推荐安装格式  
-  - 提供更好的安全性和更新体验
-- **SwashbucklerDiary-1.0.0-windows-x64.zip**  
-  - 绿色免安装版 (解压即用)  
-  - 若Msix安装包无法安装，可以尝试此版本
+源码保留上游的多目标解决方案：`SwashbucklerDiary.WebAssembly.slnx`（Web）、`SwashbucklerDiary.Gtk.slnx`（Linux/GTK）、`SwashbucklerDiary.Maui.slnx`（Windows/macOS/Android）与 `SwashbucklerDiary.Server.slnx`。需自行用 .NET 10 SDK 与对应工作负载构建；这些目标尚未随本次 XNote 改动逐端打包验收。
 
-> 📌 **下载提示**  
-> 1. 苹果设备需自行处理签名问题  
-> 2. Linux 用户请根据发行版选择 deb/rpm 格式  
+- Windows：可自行构建 MSIX 或绿色 zip，需要 MAUI / Windows 工作负载。
+- macOS / Linux：需对应 MAUI / Gir.Core 工作负载。
+- Web：可用 `dotnet publish src/SwashbucklerDiary.WebAssembly/SwashbucklerDiary.WebAssembly.csproj -c Release` 发布静态站点。
+- iOS：沿用上游标注，未做真机验证。
+
+## 数据与隐私
+
+- 日记数据默认保存在设备本地 SQLite 库；XNote 不上传、不收集用户内容。
+- 可用 WebDAV 备份与局域网同步，在应用设置中自行配置。
+- AGPL-3.0 §13：若将修改版用于向公众提供网络服务，须向使用者提供完整对应源码。
