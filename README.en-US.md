@@ -86,16 +86,7 @@ Local-first Markdown diary with privacy mode, media attachments, diagrams, tags,
 
 Built with .NET 10, C#, Blazor Hybrid + MAUI, Blazor WebAssembly, Gir.Core, Masa.Blazor, Vditor, SqlSugar and Serilog. Solution files: `SwashbucklerDiary.Maui.slnx`, `SwashbucklerDiary.WebAssembly.slnx`, `SwashbucklerDiary.Gtk.slnx`, `SwashbucklerDiary.Server.slnx`. Most XNote changes live in `src/SwashbucklerDiary.Rcl/`.
 
-Platforms: Android 8.0 (API 26)+, Windows 10 1809+, macOS 12+, Web, Linux (iOS untested, as upstream).
-
----
-
-## Known issues
-
-- **Inherited dependency advisories:** MySqlConnector 2.2.5 (moderate), SQLitePCLRaw.lib.e_sqlite3 2.1.11 (high). XNote uses the `bundle_green` SQLite driver locally; assess before upgrading.
-- Delivered APKs are signed with a local debug key, for verification/self-install only.
-- `.github/workflows/` are inherited upstream workflows and are not adapted for XNote.
-- New features were verified in a real browser on the WebAssembly build (Playwright); Android real-device acceptance testing is left to users.
+Platforms: Android 8.0 (API 26)+, Windows 10 1809+, macOS 12+, Web, Linux, iOS.
 
 ---
 

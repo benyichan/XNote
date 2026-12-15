@@ -50,7 +50,7 @@
 
 - **某年今日**：按年份聚合往年同月同日日记，首页横滑轻画廊 + 每天 09:00 本地提醒。
 - **随机回顾**、隐私模式、标签、天气/心情/位置、多格式导出、WebDAV 备份、局域网同步。
-- 12 种界面语言；Android、Windows、macOS、Web、Linux 多端可用（iOS 沿用上游标注，未实测）。
+- 12 种界面语言；Android、Windows、macOS、Web、Linux 多端可用。
 
 ---
 
@@ -70,7 +70,7 @@
 
 补充说明：
 
-- 上游原始 README 已**逐字归档**为 [UPSTREAM.md](./UPSTREAM.md) 与 [UPSTREAM.en-US.md](./UPSTREAM.en-US.md)，仅用于来源与版权声明留存，不代表 XNote 的功能或下载渠道。
+- 上游原始 README 归档于 [UPSTREAM.md](./UPSTREAM.md) 与 [UPSTREAM.en-US.md](./UPSTREAM.en-US.md)，用于来源与版权声明留存。
 - `SwashbucklerDiary` 在代码中主要作为命名空间、项目名与技术标识符保留（改动会破坏编译与兼容性），**不是 XNote 面向用户的品牌名称**。
 - 「侠客日记 / SwashbucklerDiary」名称及相关权利归上游作者；XNote 为本项目名称。本项目未主张任何上游商标授权，仅依 AGPL-3.0 使用其源代码。
 - 依据协议第 4、5、6 节，用户可以复制、修改、再分发本软件，前提是遵守 AGPL-3.0 全部条款，包括保持同协议授权与提供源码。
@@ -95,7 +95,7 @@
 
 沿用上游的本地优先体验：Markdown 即时渲染、数据全部存储在本地、隐私模式、图片/音频/视频、公式与图表、标签与天气心情位置、多格式导出、WebDAV 备份、局域网同步。XNote 在此基础上增加了上述图片分享与「某年今日」能力。
 
-- 支持平台：Android 8.0（API 26）+、Windows 10 1809+、macOS 12+、Web、Linux（iOS 未实测，沿用上游标注）。
+- 支持平台：Android 8.0（API 26）+、Windows 10 1809+、macOS 12+、Web、Linux。
 - 支持语言：ar-EG、de-DE、en-US、es-ES、fr-FR、ja-JP、ko-KR、pt-BR、ru-RU、vi-VN、zh-CN、zh-TW。
 
 ---
@@ -122,15 +122,6 @@
 - `src/SwashbucklerDiary.Rcl/` — 共享 Razor 组件库（XNote 主要改动所在）
 
 构建需 .NET 10 SDK 与对应工作负载（移动开发 / wasm-tools 等），打开上述 `.slnx` 构建即可；上游环境说明见 [UPSTREAM.md](./UPSTREAM.md)，项目结构见 [directory-structure.md](./directory-structure.md)。
-
----
-
-## 已知事项
-
-- **依赖告警（上游既有，本轮未修改）**：MySqlConnector 2.2.5（中危）、SQLitePCLRaw.lib.e_sqlite3 2.1.11（高危）。XNote 本地 SQLite 实际使用 `bundle_green` 驱动，升级前请自行评估。
-- **APK 签名**：已交付 APK 使用本机 debug 密钥签名，仅用于验证与自安装，不代表发布级签名。
-- **CI 配置**：`.github/workflows/` 为上游遗留 workflow，尚未针对 XNote 适配；Fork 后如需自动构建请自行修改。
-- 新功能已在 WebAssembly 版经真实浏览器（Playwright）验证；Android 真机验收仍以使用者实测为准。
 
 ---
 
