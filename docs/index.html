@@ -203,6 +203,8 @@
     .about__list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
     .about__list li { padding-left: 22px; position: relative; color: #d9dced; font-size: .95rem; }
     .about__list li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: #9d9cf0; }
+    .about__list li strong { color: #fff; margin-right: 4px; }
+    .credit { margin: 26px 0 0; font-size: .82rem; color: #9298ae; line-height: 1.7; }
     .about__badge {
       padding: 28px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
     }
@@ -408,19 +410,20 @@
       <div class="container about__grid">
         <div>
           <div class="section-head">
-            <h2>开源、透明、可自建</h2>
-            <p>XNote 是基于侠客日记（SwashbucklerDiary）v1.31.5 的二次开发版本，感谢上游项目与作者提供的优秀基础。我们完整保留其 AGPL-3.0 许可证与版权声明，并在此显著标明修改事实。</p>
+            <h2>关于 XNote：本地优先，开源可自建</h2>
+            <p>XNote 做的是一件很朴素的事：让文字留在自己的设备上，同时拥有通向知识与分享的工具。写、整理、回顾、导出，每一步都不需要把内容交给云端。</p>
           </div>
           <ul class="about__list">
-            <li>完整源码公开，未剔除任何源文件，不附加额外限制。</li>
-            <li>上游原始 README 逐字归档于仓库，用于来源与版权留存。</li>
-            <li>代码中的 SwashbucklerDiary 仅为命名空间与技术标识，用户-facing 品牌为 XNote。</li>
-            <li>若将修改版用于向公众提供网络服务，需依 AGPL-3.0 第 13 节提供完整源码。</li>
+            <li><strong>写</strong>：Markdown 即时渲染，公式、代码、图片与双链写到一起。</li>
+            <li><strong>连</strong>：双链、块引用与知识图谱，把零散记录织成自己的网络。</li>
+            <li><strong>看</strong>：修改历史、某年今日与每日提醒，让旧笔记重新被看见。</li>
+            <li><strong>分享</strong>：渐变卡片适配各平台比例，直接存入相册或一键分享。</li>
           </ul>
+          <p class="credit">基于侠客日记（SwashbucklerDiary）v1.31.5 二次开发，感谢上游项目与作者提供的基础。完整版权与许可证声明见仓库 NOTICE.md 与 UPSTREAM.md。</p>
         </div>
         <div class="about__badge">
           <strong>AGPL-3.0</strong>
-          <span>与上游一致的开源许可证<br>© 上游作者与贡献者；修改部分 © 2026 benyichan</span>
+          <span>完整源码公开，不附加额外限制<br>© 上游作者与贡献者；修改部分 © 2026 benyichan</span>
         </div>
       </div>
     </section>
