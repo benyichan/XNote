@@ -59,6 +59,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private DiaryModel diary = new();
 
+        // [[双链]] 解析产物：转换后的展示内容（不回写实体 Content，避免污染存储数据）
+        private string? displayContent;
+
         private MarkdownPreview markdownPreview = default!;
 
         private ElementReference outlineElement;
@@ -192,6 +195,30 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
 
             this.diary = diary;
+            await BuildDisplayContentAsync();
+        }
+
+        // [[双链]] 渲染解析：全库构建 标题→Id 映射后把 [[标题]] 替换为站内链接；
+        // 链接格式与「复制引用」一致，自动融入上游「引用情况」查询与站内跳转
+        private async Task BuildDisplayContentAsync()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(diary.Content) || !diary.Content.Contains("[["))
+                {
+                    displayContent = diary.Content;
+                    return;
+                }
+
+                var all = await DiaryService.QueryDiariesAsync();
+                var titleMap = WikiLinkHelper.BuildTitleMap(all);
+                displayContent = WikiLinkHelper.Transform(diary.Content, titleMap, urlScheme ?? SchemeConstants.XNote);
+            }
+            catch (Exception)
+            {
+                // 解析失败不影响正文展示，退回原文
+                displayContent = diary.Content;
+            }
         }
 
         private void LoadView()

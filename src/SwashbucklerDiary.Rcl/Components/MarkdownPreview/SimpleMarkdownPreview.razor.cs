@@ -66,6 +66,12 @@ namespace SwashbucklerDiary.Rcl.Components
                     ["sup"] = true,
                     ["sub"] = true,
                 },
+                ["math"] = new Dictionary<string, object?>()
+                {
+                    ["engine"] = "KaTeX",
+                    ["inlineDigit"] = false,
+                    ["macros"] = new Dictionary<string, object?>(),
+                },
                 ["render"] = new Dictionary<string, object?>()
                 {
                     ["media"] = new Dictionary<string, object?>()

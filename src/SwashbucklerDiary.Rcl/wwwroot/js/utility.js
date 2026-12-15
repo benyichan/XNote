@@ -31,3 +31,14 @@ function preventDefaultOnmousedown(target) {
 function evaluateJavascript(fn) {
     return new Function('return ' + fn)();
 }
+
+// 恢复 vditor 全局 content-theme（分享对话框关闭时兜底，防止 dark 样式残留污染其他页面）
+function restoreVditorContentTheme(mode, path) {
+    try {
+        if (window.Vditor && typeof Vditor.setContentTheme === 'function') {
+            Vditor.setContentTheme(mode, path);
+        }
+    } catch (e) {
+        // 静默：仅影响主题外观
+    }
+}

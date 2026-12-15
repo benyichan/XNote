@@ -56,7 +56,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public string DiaryTimeFormat { get; set; } = "yyyy/MM/dd dddd";
         public bool QuickRecord { get; set; }
         public string DefaultTemplateId { get; set; } = string.Empty;
-        public bool DiaryCardMarkdown { get; set; }
+        public bool DiaryCardMarkdown { get; set; } = true;
         public string DiaryInsertTimeFormat { get; set; } = "yyyy/MM/dd HH:mm:ss";
         public string AppLockNumberPassword { get; set; } = string.Empty;
         public bool AppLockBiometric { get; set; }

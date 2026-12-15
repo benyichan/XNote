@@ -122,8 +122,9 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             base.OnAfterRender(firstRender);
 
-            _dotNetObjectReference = DotNetObjectReference.Create<object>(this);
-            jSModule = new(JS);
+            // 仅首帧创建一次：每次渲染都新建会泄漏上一份 DotNetObjectReference（pinned 引用）
+            _dotNetObjectReference ??= DotNetObjectReference.Create<object>(this);
+            jSModule ??= new(JS);
         }
 
         protected override async ValueTask DisposeAsyncCore()

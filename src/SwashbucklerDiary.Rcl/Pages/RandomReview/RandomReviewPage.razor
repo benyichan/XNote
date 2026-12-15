@@ -1,0 +1,75 @@
+@page "/randomReview"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<MyAppBar>
+    <MButton Icon="true"
+             OnClick="NavigateToBack">
+        <MIcon>
+            arrow_back
+        </MIcon>
+    </MButton>
+
+    <MToolbarTitle Class="font-weight-bold flex-grow-1">
+        @(I18n.T("Random review"))
+    </MToolbarTitle>
+
+    <MButton Icon="true"
+             Loading="_refreshing"
+             OnClick="ShuffleAsync">
+        <MIcon>
+            refresh
+        </MIcon>
+    </MButton>
+</MyAppBar>
+
+<ScrollContainer Id="@scrollContainerId">
+    <MContainer Class="my-container"
+                Fluid="true">
+        @if (afterFirstLoad)
+        {
+            <wc-waterfall gap="12" cols="@cols">
+                @foreach (var item in ShowDiaries)
+                {
+                    <div class="random-review-card"
+                         @key="item.Id"
+                         @onclick='() => To($"read/{item.Id}")'>
+                        <div class="rrc-date">
+                            <span class="rrc-date__md">@item.CreateTime.ToString("MM/dd")</span>
+                            <span class="rrc-date__extra">@item.CreateTime.ToString("yyyy") @I18n.ToWeek(item.CreateTime)</span>
+                        </div>
+                        @{
+                            var (title, content) = GetDisplay(item);
+                        }
+                        @if (!string.IsNullOrWhiteSpace(StripHeading(title)))
+                        {
+                            <div class="rrc-title">@StripHeading(title)</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(StripMarkdown(content)))
+                        {
+                            <div class="rrc-content">@StripMarkdown(content)</div>
+                        }
+                        @if (item.Tags is not null && item.Tags.Count > 0)
+                        {
+                            <div class="rrc-tags">
+                                @foreach (var tag in item.Tags)
+                                {
+                                    <span class="rrc-tag">@($"#{tag.Name}")</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </wc-waterfall>
+        }
+
+        <EmptyResult Show="afterFirstLoad && ShowDiaries.Count == 0"
+                     Text="@(I18n.T("No diary"))">
+        </EmptyResult>
+    </MContainer>
+</ScrollContainer>
+
+<div class="right-bottom-float-area">
+    <BackTopButton Selector="@scrollContainerSelector">
+    </BackTopButton>
+</div>

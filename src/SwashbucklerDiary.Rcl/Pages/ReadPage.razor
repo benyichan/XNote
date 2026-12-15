@@ -136,7 +136,7 @@
                 {
                     <MarkdownPreview @ref="markdownPreview"
                                      @bind-MobileOutline="showMoblieOutline"
-                                     Value="@(diary.Content)"
+                                     Value="@(displayContent ?? diary.Content)"
                                      Class="@($"px-3 {highlightSearchContainerClass}")"
                                      Style="padding-top:10px"
                                      FirstLineIndent="firstLineIndent"

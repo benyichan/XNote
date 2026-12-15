@@ -1,5 +1,7 @@
 using Masa.Blazor;
+using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
 using SwashbucklerDiary.Rcl.Services;
@@ -53,6 +55,22 @@ namespace SwashbucklerDiary.Rcl.Components
             ("amber", "Amber"),
         ];
 
+        // 主题默认文字配色：选主题即整体定调，配色仍可手动微调
+        private static readonly Dictionary<string, string> ThemeDefaultPalettes = new()
+        {
+            ["flomo"] = "teal",
+            ["quote"] = "amber",
+            ["archival"] = "amber",
+            ["paper"] = "amber",
+            ["gallery"] = "teal",
+            ["night"] = "indigo",
+        };
+
+        [Inject]
+        private IThemeService ThemeService { get; set; } = default!;
+
+        private string ContentThemePath => $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme";
+
         private int diaryCount;
 
         private string nickname = string.Empty;
@@ -90,6 +108,23 @@ namespace SwashbucklerDiary.Rcl.Components
         private string FooterName => string.IsNullOrWhiteSpace(nickname) ? "XNote" : nickname;
 
         private string cardThemeClass => $"sic--{theme}";
+
+        private string GetThemeThumbClass(string id)
+        {
+            return new CssBuilder()
+                .Add("share-image-dialog__thumb")
+                .Add("share-image-dialog__thumb--active", theme == id)
+                .ToString();
+        }
+
+        private string GetPaletteDotClass(string id)
+        {
+            return new CssBuilder()
+                .Add("share-image-dialog__palette-dot")
+                .Add($"share-image-dialog__palette-dot--{id}", true)
+                .Add("share-image-dialog__palette-dot--active", palette == id)
+                .ToString();
+        }
 
         private List<TagModel> Tags => diary.Tags ?? [];
 
@@ -147,9 +182,10 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             await base.OnInitializedAsync();
 
-            // Chapter 序号：当前库日记总数（flomo 同款「本章页码」）
+            // Chapter 序号：当前库日记总数（flomo 同款「本章页码」）+ [[双链]] 解析映射
             var all = await DiaryService.QueryDiariesAsync();
             diaryCount = all.Count;
+            BuildDisplayContent(WikiLinkHelper.BuildTitleMap(all));
         }
 
         protected override void OnParametersSet()
@@ -157,7 +193,23 @@ namespace SwashbucklerDiary.Rcl.Components
             base.OnParametersSet();
 
             BuildPreviewOptions();
+            BuildDisplayContent(null);
         }
+
+        // [[双链]] 转换：titleMap 为 null 时沿用上次的映射（避免每次参数变化都查库）
+        private void BuildDisplayContent(Dictionary<string, Guid>? titleMap)
+        {
+            if (titleMap is not null)
+            {
+                _wikiTitleMap = titleMap;
+            }
+
+            displayContent = WikiLinkHelper.Transform(diary.Content, _wikiTitleMap, SettingService.Get(s => s.UrlScheme));
+        }
+
+        private Dictionary<string, Guid> _wikiTitleMap = [];
+
+        private string? displayContent;
 
         private void BuildPreviewOptions()
         {
@@ -168,7 +220,10 @@ namespace SwashbucklerDiary.Rcl.Components
                 ["theme"] = new Dictionary<string, object?>()
                 {
                     { "current", mode },
-                    { "path", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme" }
+                    { "path", ContentThemePath },
+                    // 分享卡是局部主题：不碰 vditor 文档级唯一的全局 content-theme link
+                    // （dark.css 无作用域，会污染首页/阅读页的同名容器），深浅效果由 sic--* 令牌承载
+                    { "apply", false },
                 },
                 ["markdown"] = new Dictionary<string, object?>()
                 {
@@ -187,6 +242,12 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             theme = value.ToString();
+            // 主题默认配色联动：选主题即整体定调（用户仍可在配色点手动微调）
+            if (ThemeDefaultPalettes.TryGetValue(theme, out var defaultPalette))
+            {
+                HandlePaletteValueChanged(defaultPalette);
+            }
+
             BuildPreviewOptions();
         }
 
@@ -201,6 +262,31 @@ namespace SwashbucklerDiary.Rcl.Components
             palette = value.ToString();
             // 写回全局设置：App 本体界面与导出保持一致
             _ = SettingService.SetAsync(s => s.TextColorPalette, palette);
+        }
+
+        protected override async Task InternalVisibleChanged(bool value)
+        {
+            await base.InternalVisibleChanged(value);
+
+            if (!value)
+            {
+                // 关闭兜底：把 vditor 全局 content-theme 恢复为 App 当前主题，
+                // 防御性地清掉任何可能残留的全局深色样式
+                await RestoreContentThemeAsync();
+            }
+        }
+
+        private async Task RestoreContentThemeAsync()
+        {
+            try
+            {
+                string mode = ThemeService.RealTheme == Shared.Theme.Dark ? "dark" : "light";
+                await JS.InvokeVoidAsync("restoreVditorContentTheme", mode, ContentThemePath);
+            }
+            catch (JSException)
+            {
+                // JSRuntime 不可用/组件已销毁时的静默兜底，仅影响主题外观
+            }
         }
 
         private async Task CaptureAsync()
@@ -256,6 +342,12 @@ namespace SwashbucklerDiary.Rcl.Components
             try
             {
                 await CaptureAsync();
+            }
+            catch (Exception ex) when (ex is JSException or TaskCanceledException or ObjectDisposedException)
+            {
+                // snapdom 大画布导出可能因内存/脚本异常失败，兜底提示而不是让异常上抛崩宿主
+                await AlertService.ErrorAsync(I18n.T("Export failed"));
+                _ = ex;
             }
             finally
             {

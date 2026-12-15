@@ -21,6 +21,8 @@
 		<Nullable>enable</Nullable>
 		<NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
 		<MauiVersion>10.0.41</MauiVersion>
+		<!-- XNote 发布目标：仅 Android arm64；显式声明以便 restore 下载对应运行时包 -->
+		<RuntimeIdentifiers Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm64</RuntimeIdentifiers>
 
 		<!-- Display name -->
 		<ApplicationTitle>XNote</ApplicationTitle>

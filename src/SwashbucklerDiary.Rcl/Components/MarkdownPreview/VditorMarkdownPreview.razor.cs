@@ -100,13 +100,19 @@ namespace SwashbucklerDiary.Rcl.Components
                 return;
             }
 
-            if (Simple)
+            try
             {
-                await jSModule.Md2HTMLPreview(_dotNetObjectReference, Ref, Value, Options, Optimize);
-            }
-            else
-            {
+                // Simple（卡片/分享卡）与完整（阅读页）统一走 Vditor.preview 完整管线：
+                // 自动渲染数学公式、mermaid（时序/甘特）、脑图、流程图、图表、五线谱、Graphviz
+                // 等全部扩展语法；卡片场景 Optimize=false 不启用大纲/锚点副作用
                 await jSModule.Preview(_dotNetObjectReference, Ref, Value, Options, Optimize);
+            }
+            catch (Exception ex) when (ex is JSException
+                                    or JSDisconnectedException
+                                    or ObjectDisposedException
+                                    or TaskCanceledException)
+            {
+                // 组件销毁/切 @key 重建时在途渲染的收尾竞态：静默终止，不打穿渲染器触发错误对话框
             }
         }
     }

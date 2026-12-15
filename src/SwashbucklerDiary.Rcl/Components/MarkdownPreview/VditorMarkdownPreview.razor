@@ -4,8 +4,11 @@
 <div @ref="Ref" class="@InternalClass" style="@InternalStyle" @ondblclick="OnDblClick"></div>
 
 @code {
+    // vditor-reset 必须由 Blazor 渲染时带上：JS 侧动态 add 的类会在组件重渲染 diff 时被回写剥掉，
+    // 导致 xnote-palette-* 的联合选择器失效（卡片标题/强调色回落默认色）
     string? InternalClass => new CssBuilder()
         .Add("pb-3")
+        .Add("vditor-reset")
         .Add("xnote-palette-" + PaletteSetting)
         .Add(Class)
         .ToString();

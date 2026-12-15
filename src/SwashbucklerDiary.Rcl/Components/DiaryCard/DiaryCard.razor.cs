@@ -71,7 +71,19 @@ namespace SwashbucklerDiary.Rcl.Components
             if (previousValue != Value)
             {
                 previousValue = Value;
-                (title, text) = Value.GetDisplayTitleAndContent(Markdown || !AutoTitle);
+                if (Markdown)
+                {
+                    // Markdown 渲染模式传近乎全文（含完整公式块），高度由 CSS 限高+渐隐裁剪；
+                    // 300 字符摘要截断会把公式从中间切断，KaTeX 无法渲染
+                    const int markdownMaxContentLength = 5000;
+                    title = Value.Title;
+                    var content = Value.Content ?? string.Empty;
+                    text = content.Length <= markdownMaxContentLength ? content : content[..markdownMaxContentLength] + "...";
+                }
+                else
+                {
+                    (title, text) = Value.GetDisplayTitleAndContent(!AutoTitle);
+                }
                 weatherIcon = string.IsNullOrWhiteSpace(Value.Weather) ? null : GlobalConfiguration.GetWeatherIcon(Value.Weather);
                 moodIcon = string.IsNullOrWhiteSpace(Value.Mood) ? null : GlobalConfiguration.GetMoodIcon(Value.Mood);
             }

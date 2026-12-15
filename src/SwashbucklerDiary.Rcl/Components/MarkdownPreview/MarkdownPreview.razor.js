@@ -6,7 +6,12 @@ import { renderLinkCards } from '../../js/link-card.js'
 function handleCopy(dotNetCallbackRef, element) {
     element.querySelectorAll(".vditor-copy span").forEach(span => {
         span.addEventListener('click', function (event) {
-            dotNetCallbackRef.invokeMethodAsync("Copy");
+            // 组件可能已销毁（DotNetObjectReference 已释放），静默处理避免 unhandled rejection
+            try {
+                dotNetCallbackRef.invokeMethodAsync("Copy").catch(() => { });
+            } catch {
+                // 引用已释放时可能同步抛出
+            }
         });
     })
 }

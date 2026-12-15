@@ -45,38 +45,7 @@
         @if (showOptions)
         {
             <div class="share-image-dialog__options px-4 pb-2">
-                <span class="text--secondary text-caption me-2">@(I18n.T("Style"))</span>
-                <MChipGroup Value="themeValue"
-                            ValueChanged="HandleThemeValueChanged"
-                            Class="d-inline-flex">
-                    @foreach (var theme in Themes)
-                    {
-                        <MChip @key="theme.Id"
-                               Filter
-                               Value="@theme.Id"
-                               Class="me-2"
-                               Size="Small">
-                            @(I18n.T(theme.Name))
-                        </MChip>
-                    }
-                </MChipGroup>
-                <div class="d-flex align-center mt-1">
-                    <span class="text--secondary text-caption me-2">@(I18n.T("Text color"))</span>
-                    <MChipGroup Value="paletteValue"
-                                ValueChanged="HandlePaletteValueChanged"
-                                Class="d-inline-flex">
-                        @foreach (var palette in Palettes)
-                        {
-                            <MChip @key="palette.Id"
-                                   Filter
-                                   Value="@palette.Id"
-                                   Class="me-2"
-                                   Size="Small">
-                                @(I18n.T(palette.Name))
-                            </MChip>
-                        }
-                    </MChipGroup>
-                </div>                <div class="d-flex flex-wrap align-center mt-1">
+                <div class="d-flex flex-wrap align-center">
                     <div class="d-flex align-center me-4">
                         <MCheckbox @bind-Value="showDate"
                                    Dense="true"
@@ -153,13 +122,13 @@
                     @if (enableMarkdown)
                     {
                         <SimpleMarkdownPreview @key="@($"share-{theme}-{diary.Id}")"
-                                               Value="@(diary.Content)"
+                                               Value="@(displayContent ?? diary.Content)"
                                                Options="_previewOptions">
                         </SimpleMarkdownPreview>
                     }
                     else
                     {
-                        <div class="sic-text">@(diary.Content)</div>
+                        <div class="sic-text">@(displayContent ?? diary.Content)</div>
                     }
                 </div>
 
@@ -202,6 +171,52 @@
                     }
                 }
             </div>
+        </div>
+
+        <div class="share-image-dialog__picker">
+            <div class="share-image-dialog__thumbs">
+                @foreach (var item in Themes)
+                {
+                    <div class="@GetThemeThumbClass(item.Id)"
+                         @onclick='() => HandleThemeValueChanged(item.Id)'>
+                        <div class="sic-thumb sic-thumb--@item.Id">
+                            <div class="sic-thumb__head">
+                                <span class="sic-thumb__brand"></span>
+                                <span class="sic-thumb__date"></span>
+                            </div>
+                            <div class="sic-thumb__line sic-thumb__line--strong"></div>
+                            <div class="sic-thumb__line"></div>
+                            <div class="sic-thumb__line"></div>
+                            <div class="sic-thumb__block"></div>
+                            @if (theme == item.Id)
+                            {
+                                <div class="sic-thumb__check">
+                                    <MIcon Small="true">check</MIcon>
+                                </div>
+                            }
+                        </div>
+                        <div class="sic-thumb__label text-caption">@I18n.T(item.Name)</div>
+                    </div>
+                }
+            </div>
+
+            <div class="share-image-dialog__palettes">
+                @foreach (var item in Palettes)
+                {
+                    <div class="@GetPaletteDotClass(item.Id)"
+                         @onclick='() => HandlePaletteValueChanged(item.Id)'></div>
+                }
+            </div>
+
+            <MButton Block="true"
+                     Large="true"
+                     Color="primary"
+                     Rounded="true"
+                     Loading="_saving"
+                     OnClick="SaveToLocal"
+                     Class="share-image-dialog__save">
+                @(I18n.T("Save"))
+            </MButton>
         </div>
     </div>
 </CustomMDialog>
