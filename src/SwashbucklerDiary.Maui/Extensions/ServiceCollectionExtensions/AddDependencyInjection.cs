@@ -30,6 +30,7 @@ namespace SwashbucklerDiary.Maui.Extensions
             services.AddSingleton<IMediaResourceManager, Services.MediaResourceManager>();
             services.AddSingleton<BreakpointService>();
             services.AddSingleton<IAppLockService, AppLockService>();
+            services.AddSingleton<IAppIconService, Services.AppIconService>();
 
             services.AddRclDependencyInjection();
 

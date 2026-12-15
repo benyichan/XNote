@@ -147,6 +147,7 @@ namespace SwashbucklerDiary.Rcl.Pages
                         new(this,"Setting","mdi:mdi-cog-outline",() => To("setting")),
                         new(this,"Language","language",() => showLanguage = true),
                         new(this,"Night mode","dark_mode",() => showTheme = true),
+                        new(this,"App icon","mdi:mdi-application-outline",() => To("iconStyle")),
                     }
                 },
                 {

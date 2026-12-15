@@ -547,5 +547,14 @@
   "Restore this version": "Restore this version",
   "Restore history confirm": "Restore this version? The current content will be saved as a history version first.",
   "Knowledge graph": "Knowledge graph",
-  "Graph is empty": "No links to visualize yet"
+  "Graph is empty": "No links to visualize yet",
+  "App icon": "App icon",
+  "Icon style": "Icon style",
+  "Icon changed": "Icon changed. The home screen may take a few seconds to update.",
+  "Icon change failed": "Failed to change icon",
+  "Sunset": "Sunset",
+  "Midnight": "Midnight",
+  "Sakura": "Sakura",
+  "Home screen icon may take a few seconds to update": "After choosing a style the app will return to the home screen. The new icon may take a few seconds to refresh; if it does not, restart the launcher or reopen the app.",
+  "Switch icon confirm": "After switching, the app will return to the home screen and the new icon will appear there. Continue?"
 }

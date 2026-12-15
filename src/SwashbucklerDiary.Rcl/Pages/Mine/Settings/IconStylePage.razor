@@ -1,0 +1,65 @@
+@page "/iconStyle"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<MyAppBar Title="@(I18n.T("Icon style"))"
+          OnClick="NavigateToBack">
+</MyAppBar>
+
+<ScrollContainer>
+    <MContainer Class="my-container"
+                Fluid="true">
+        <p class="icon-style-hint">@(I18n.T("Home screen icon may take a few seconds to update"))</p>
+
+        <div class="icon-style-grid">
+            @foreach (var style in styles)
+            {
+                <button type="button"
+                        @key="style.Key"
+                        class="icon-style-item @(currentKey == style.Key ? "icon-style-item--active" : "")"
+                        @onclick="() => OnSelect(style)">
+                    <span class="icon-style-item__preview-wrap">
+                        <img class="icon-style-item__preview"
+                             src="@GetPreviewUrl(style)"
+                             alt="@(I18n.T(style.NameKey))" />
+                        @if (currentKey == style.Key)
+                        {
+                            <span class="icon-style-item__check">
+                                <MIcon>
+                                    check_circle
+                                </MIcon>
+                            </span>
+                        }
+                    </span>
+                    <span class="icon-style-item__name">@(I18n.T(style.NameKey))</span>
+                </button>
+            }
+        </div>
+    </MContainer>
+</ScrollContainer>
+
+<CustomMDialog MyValue="showSwitch"
+               MyValueChanged="OnSwitchVisibleChanged"
+               ContentClass="rounded-lg"
+               MaxWidth="420">
+    <MCard>
+        <MCardTitle Class="font-weight-bold flex-nowrap">
+            <wc-auto-scroll-text>@(I18n.T("Icon style"))</wc-auto-scroll-text>
+        </MCardTitle>
+        <MCardText Class="pb-0">
+            @(I18n.T("Switch icon confirm"))
+        </MCardText>
+        <MCardActions>
+            <MSpacer></MSpacer>
+            <MButton Text="true"
+                     OnClick="CancelSwitch">
+                @(I18n.T("Cancel"))
+            </MButton>
+            <MButton Text="true"
+                     Color="primary"
+                     OnClick="ConfirmSwitchAsync">
+                @(I18n.T("OK"))
+            </MButton>
+        </MCardActions>
+    </MCard>
+</CustomMDialog>

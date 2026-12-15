@@ -17,6 +17,8 @@ namespace SwashbucklerDiary.Rcl.Extensions
             services.TryAddScoped<IDiaryHistoryService, DiaryHistoryService>();
             services.TryAddScoped<IDiaryLinkService, DiaryLinkService>();
             services.TryAddScoped<IDiaryBlockService, DiaryBlockService>();
+            // 桌面图标样式：非 MAUI 宿主（Web/Server 等）使用空实现
+            services.TryAddSingleton<IAppIconService, NullAppIconService>();
             return services;
         }
     }

@@ -30,7 +30,9 @@ namespace SwashbucklerDiary.Maui
         Label = "@string/app_name",
 #endif
         Theme = "@style/Maui.SplashTheme",
-        MainLauncher = true,
+        // 桌面入口由 AndroidManifest.xml 中的 activity-alias 提供（支持运行时切换图标样式）
+        MainLauncher = false,
+        Exported = true,
         ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard | ConfigChanges.FontScale,
         LaunchMode = LaunchMode.SingleTask)]
     public class MainActivity : MauiAppCompatActivity

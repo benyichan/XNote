@@ -560,5 +560,14 @@
   "Restore this version": "还原到此版本",
   "Restore history confirm": "还原到该版本？当前内容会先保存为一个历史版本。",
   "Knowledge graph": "知识图谱",
-  "Graph is empty": "暂无可展示的知识关联"
+  "Graph is empty": "暂无可展示的知识关联",
+  "App icon": "应用图标",
+  "Icon style": "图标样式",
+  "Icon changed": "图标已切换，桌面可能需要几秒刷新",
+  "Icon change failed": "图标切换失败",
+  "Sunset": "暖橙",
+  "Midnight": "午夜",
+  "Sakura": "樱粉",
+  "Home screen icon may take a few seconds to update": "选择样式后应用会返回桌面，新图标可能需要几秒才会刷新；若未生效，可重启桌面或重新打开应用。",
+  "Switch icon confirm": "切换后应用会返回桌面，新的图标将显示在桌面上。确认切换吗？"
 }

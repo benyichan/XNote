@@ -20,6 +20,8 @@ namespace SwashbucklerDiary.Maui
 
         private readonly II18nService _i18n;
 
+        private readonly IAppIconService _appIconService;
+
         public App(IServiceProvider serviceProvider)
         {
             InitializeComponent();
@@ -29,6 +31,8 @@ namespace SwashbucklerDiary.Maui
             _masaBlazor = serviceProvider.GetRequiredService<Masa.Blazor.MasaBlazor>();
             _appLifecycle = serviceProvider.GetRequiredService<IAppLifecycle>();
             _i18n = serviceProvider.GetRequiredService<II18nService>();
+            _appIconService = serviceProvider.GetRequiredService<IAppIconService>();
+            _appIconService.SyncSavedIcon();
             InitTheme();
             InitAppActions();
         }

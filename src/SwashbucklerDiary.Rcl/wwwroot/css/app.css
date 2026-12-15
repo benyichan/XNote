@@ -2055,6 +2055,80 @@ pre.xnote-code-block > code {
     gap: 8px;
 }
 
+/* ==================== 图标样式页 ==================== */
+.icon-style-hint {
+    margin: 0 0 14px;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: rgba(var(--m-theme-on-surface), var(--m-medium-emphasis-opacity));
+}
+
+.icon-style-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 14px;
+}
+
+.icon-style-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 10px 12px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background-color: rgba(var(--m-theme-surface-container-low));
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, transform 0.12s ease;
+}
+
+.icon-style-item:active {
+    transform: scale(0.97);
+}
+
+.icon-style-item--active {
+    border-color: rgb(var(--m-theme-primary));
+}
+
+.icon-style-item__preview-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 88px;
+    aspect-ratio: 1 / 1;
+}
+
+.icon-style-item__preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.icon-style-item__check {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: rgb(var(--m-theme-primary));
+    color: #fff;
+    font-size: 18px;
+}
+
+.icon-style-item__name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+}
+
 .graph-zoom-btn {
     width: 36px !important;
     height: 36px !important;
