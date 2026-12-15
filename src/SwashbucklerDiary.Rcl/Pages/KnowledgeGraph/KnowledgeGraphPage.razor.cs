@@ -179,6 +179,27 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
+        private Task ZoomInAsync() => InvokeGraphJsAsync("zoomIn");
+
+        private Task ZoomOutAsync() => InvokeGraphJsAsync("zoomOut");
+
+        private Task ResetZoomAsync() => InvokeGraphJsAsync("resetView");
+
+        private async Task InvokeGraphJsAsync(string method)
+        {
+            try
+            {
+                if (module is not null)
+                {
+                    await module.InvokeVoidAsync(method);
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e, "Invoke graph js {Method} fail", method);
+            }
+        }
+
         [JSInvokable]
         public void OpenDiary(string id)
         {

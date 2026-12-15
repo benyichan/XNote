@@ -47,6 +47,33 @@
 
     @if (!loading && nodeCount > 0)
     {
+        <div class="graph-controls">
+            <MButton Icon="true"
+                     Small
+                     Class="graph-zoom-btn"
+                     OnClick="ZoomInAsync">
+                <MIcon>
+                    add
+                </MIcon>
+            </MButton>
+            <MButton Icon="true"
+                     Small
+                     Class="graph-zoom-btn"
+                     OnClick="ZoomOutAsync">
+                <MIcon>
+                    remove
+                </MIcon>
+            </MButton>
+            <MButton Icon="true"
+                     Small
+                     Class="graph-zoom-btn"
+                     OnClick="ResetZoomAsync">
+                <MIcon>
+                    fit_screen
+                </MIcon>
+            </MButton>
+        </div>
+
         <div class="graph-tip text-caption text--secondary">
             @($"{nodeCount} · {edgeCount}")
         </div>

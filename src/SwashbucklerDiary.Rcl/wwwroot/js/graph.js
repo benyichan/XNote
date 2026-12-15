@@ -1,6 +1,7 @@
 // XNote 知识图谱：自研 canvas 力导向图（无外部依赖，离线可用）。
 // 节点 = 日记，边 = 链接索引里的已解析引用（虚线 = 嵌入 ![[...]]）。
-// 交互：点按节点选中并高亮邻居，再点一次打开该日记；拖动可调整节点位置；点击空白取消选中。
+// 交互：点按节点选中并高亮邻居，再点一次打开该日记；拖动节点可调整位置；
+//       双指捏合 / 鼠标滚轮缩放；拖动空白平移；点击空白取消选中。
 // 配色跟随 App 主题：读取 canvas 继承的 CSS 变量 --m-theme-primary / --m-theme-on-surface。
 
 let state = null;
@@ -52,7 +53,6 @@ export function render(container, nodesData, edgesData, dotNetRef) {
         r: 6,
     }));
     const byId = new Map(nodes.map(n => [n.id, n]));
-
     const edges = [];
     const degree = new Map();
     (edgesData || []).forEach(e => {
@@ -81,6 +81,48 @@ export function render(container, nodesData, edgesData, dotNetRef) {
     let h = 0;
     let dpr = 1;
 
+    // 视图变换：screen = world * k + (tx, ty)。力导向物理仍在世界坐标 [0,w]x[0,h] 内进行。
+    const MIN_SCALE = 0.35;
+    const MAX_SCALE = 3.5;
+    const PAN_SLACK = 80;
+    const view = { k: 1, tx: 0, ty: 0 };
+
+    function clampPan() {
+        if (!w || !h) {
+            return;
+        }
+        const scaledW = w * view.k;
+        const scaledH = h * view.k;
+        const minTx = Math.min(0, w - scaledW) - PAN_SLACK;
+        const maxTx = Math.max(0, w - scaledW) + PAN_SLACK;
+        const minTy = Math.min(0, h - scaledH) - PAN_SLACK;
+        const maxTy = Math.max(0, h - scaledH) + PAN_SLACK;
+        view.tx = Math.max(minTx, Math.min(maxTx, view.tx));
+        view.ty = Math.max(minTy, Math.min(maxTy, view.ty));
+    }
+
+    // 以屏幕坐标 (sx, sy) 为锚点缩放到 nextK，保持锚点下的世界坐标不动
+    function zoomAt(sx, sy, nextK) {
+        nextK = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextK));
+        if (nextK === view.k) {
+            return;
+        }
+        const wx = (sx - view.tx) / view.k;
+        const wy = (sy - view.ty) / view.k;
+        view.k = nextK;
+        view.tx = sx - wx * nextK;
+        view.ty = sy - wy * nextK;
+        clampPan();
+        dirty = true;
+    }
+
+    function screenToWorld(point) {
+        return {
+            x: (point.x - view.tx) / view.k,
+            y: (point.y - view.ty) / view.k,
+        };
+    }
+
     function resize() {
         w = container.clientWidth || window.innerWidth || 320;
         h = container.clientHeight || window.innerHeight || 480;
@@ -90,6 +132,7 @@ export function render(container, nodesData, edgesData, dotNetRef) {
         canvas.style.width = w + 'px';
         canvas.style.height = h + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        clampPan();
     }
 
     resize();
@@ -108,9 +151,13 @@ export function render(container, nodesData, edgesData, dotNetRef) {
     let hoverId = null;
     let neighbors = new Set();
     let dragging = null;
+    let panning = null;
+    let panMoved = false;
     let dragMoved = false;
     let pointerStart = null;
+    let pinch = null;
     let dirty = true;
+    const activePointers = new Map();
 
     function select(id) {
         selectedId = id;
@@ -200,6 +247,9 @@ export function render(container, nodesData, edgesData, dotNetRef) {
 
     function draw() {
         ctx.clearRect(0, 0, w, h);
+        const k = view.k;
+        const tx = view.tx;
+        const ty = view.ty;
 
         edges.forEach(e => {
             const highlight = selectedId && (e.s.id === selectedId || e.t.id === selectedId);
@@ -209,8 +259,8 @@ export function render(container, nodesData, edgesData, dotNetRef) {
                 ctx.setLineDash([4, 4]);
             }
             ctx.beginPath();
-            ctx.moveTo(e.s.x, e.s.y);
-            ctx.lineTo(e.t.x, e.t.y);
+            ctx.moveTo(e.s.x * k + tx, e.s.y * k + ty);
+            ctx.lineTo(e.t.x * k + tx, e.t.y * k + ty);
             ctx.stroke();
             ctx.setLineDash([]);
         });
@@ -219,9 +269,12 @@ export function render(container, nodesData, edgesData, dotNetRef) {
             const isSelected = n.id === selectedId;
             const isHover = n.id === hoverId;
             const dim = selectedId && !isSelected && !neighbors.has(n.id);
+            const px = n.x * k + tx;
+            const py = n.y * k + ty;
+            const rr = Math.max(2.5, n.r * k);
             ctx.globalAlpha = dim ? 0.22 : 1;
             ctx.beginPath();
-            ctx.arc(n.x, n.y, n.r + (isHover || isSelected ? 1.5 : 0), 0, Math.PI * 2);
+            ctx.arc(px, py, rr + (isHover || isSelected ? 1.5 : 0), 0, Math.PI * 2);
             ctx.fillStyle = (isHover || isSelected) ? `rgb(${primary})` : `rgba(${primary}, 0.85)`;
             ctx.fill();
             if (isSelected) {
@@ -229,11 +282,12 @@ export function render(container, nodesData, edgesData, dotNetRef) {
                 ctx.strokeStyle = `rgba(${onSurface}, 0.5)`;
                 ctx.stroke();
             }
+            // 标签保持屏幕字号恒定，缩放后仍可读
             ctx.font = `${isSelected ? '600 ' : ''}11px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             ctx.fillStyle = `rgba(${onSurface}, ${dim ? 0.3 : 0.8})`;
-            ctx.fillText(n.title, n.x, n.y + n.r + 4);
+            ctx.fillText(n.title, px, py + rr + 4);
             ctx.globalAlpha = 1;
         });
     }
@@ -258,17 +312,53 @@ export function render(container, nodesData, edgesData, dotNetRef) {
     }
 
     function hitTest(point) {
+        const k = view.k;
+        const tx = view.tx;
+        const ty = view.ty;
         for (let i = nodes.length - 1; i >= 0; i--) {
             const n = nodes[i];
-            if (Math.hypot(n.x - point.x, n.y - point.y) <= n.r + 10) {
+            const px = n.x * k + tx;
+            const py = n.y * k + ty;
+            const rr = Math.max(2.5, n.r * k) + 10;
+            if (Math.hypot(px - point.x, py - point.y) <= rr) {
                 return n;
             }
         }
         return null;
     }
 
+    function startPinch() {
+        const points = Array.from(activePointers.values()).slice(0, 2);
+        const a = points[0];
+        const b = points[1];
+        const dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        const centerX = (a.x + b.x) / 2;
+        const centerY = (a.y + b.y) / 2;
+        pinch = {
+            startDist: dist,
+            startK: view.k,
+            worldX: (centerX - view.tx) / view.k,
+            worldY: (centerY - view.ty) / view.k,
+        };
+        // 进入捏合后取消单指拖动/平移，避免误触
+        dragging = null;
+        panning = null;
+        pointerStart = null;
+        dragMoved = true;
+    }
+
     function onPointerDown(event) {
         const point = localPoint(event);
+        activePointers.set(event.pointerId, point);
+
+        if (activePointers.size >= 2) {
+            startPinch();
+            return;
+        }
+
+        if (event.pointerType !== 'mouse') {
+            hoverId = null;
+        }
         const hit = hitTest(point);
         pointerStart = point;
         dragMoved = false;
@@ -279,31 +369,91 @@ export function render(container, nodesData, edgesData, dotNetRef) {
             } catch {
                 // 某些 WebView 不支持 pointer capture，可忽略
             }
+        } else {
+            panning = { startTx: view.tx, startTy: view.ty };
+            panMoved = false;
         }
     }
 
     function onPointerMove(event) {
         const point = localPoint(event);
+        if (activePointers.has(event.pointerId)) {
+            activePointers.set(event.pointerId, point);
+        }
+
+        // 双指捏合缩放（同时跟随两指中点平移）
+        if (pinch && activePointers.size >= 2) {
+            const points = Array.from(activePointers.values()).slice(0, 2);
+            const a = points[0];
+            const b = points[1];
+            const dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+            const centerX = (a.x + b.x) / 2;
+            const centerY = (a.y + b.y) / 2;
+            const nextK = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinch.startK * (dist / pinch.startDist)));
+            view.k = nextK;
+            view.tx = centerX - pinch.worldX * nextK;
+            view.ty = centerY - pinch.worldY * nextK;
+            clampPan();
+            dirty = true;
+            return;
+        }
+
+        // 拖动空白平移画布
+        if (panning) {
+            if (pointerStart) {
+                const dx = point.x - pointerStart.x;
+                const dy = point.y - pointerStart.y;
+                if (Math.hypot(dx, dy) > 6) {
+                    panMoved = true;
+                }
+                view.tx = panning.startTx + dx;
+                view.ty = panning.startTy + dy;
+                clampPan();
+                dirty = true;
+            }
+            return;
+        }
+
         if (dragging) {
             if (pointerStart && Math.hypot(point.x - pointerStart.x, point.y - pointerStart.y) > 6) {
                 dragMoved = true;
             }
-            dragging.x = Math.max(dragging.r + 6, Math.min(w - dragging.r - 6, point.x));
-            dragging.y = Math.max(dragging.r + 6, Math.min(h - dragging.r - 6, point.y));
+            const world = screenToWorld(point);
+            dragging.x = Math.max(dragging.r + 6, Math.min(w - dragging.r - 6, world.x));
+            dragging.y = Math.max(dragging.r + 6, Math.min(h - dragging.r - 6, world.y));
             alpha = Math.max(alpha, 0.35);
             dirty = true;
+            return;
+        }
+
+        if (event.pointerType !== 'mouse') {
             return;
         }
         const hit = hitTest(point);
         const nextHover = hit ? hit.id : null;
         if (nextHover !== hoverId) {
             hoverId = nextHover;
-            canvas.style.cursor = hit ? 'pointer' : 'default';
+            canvas.style.cursor = hit ? 'pointer' : 'grab';
             dirty = true;
         }
     }
 
     function onPointerUp(event) {
+        const hadPinch = !!pinch;
+        activePointers.delete(event.pointerId);
+        if (activePointers.size < 2) {
+            pinch = null;
+        }
+        if (hadPinch) {
+            // 捏合期间不触发节点点击，等待下一次单指操作
+            dragging = null;
+            panning = null;
+            pointerStart = null;
+            dragMoved = true;
+            dirty = true;
+            return;
+        }
+
         if (dragging) {
             const node = dragging;
             dragging = null;
@@ -322,40 +472,59 @@ export function render(container, nodesData, edgesData, dotNetRef) {
                     select(node.id);
                 }
             }
+            pointerStart = null;
             dirty = true;
             return;
         }
 
-        if (!pointerStart) {
-            return;
-        }
-        const point = localPoint(event);
-        if (pointerStart && Math.hypot(point.x - pointerStart.x, point.y - pointerStart.y) < 8) {
-            // 点空白：取消选中
-            if (selectedId) {
+        if (panning) {
+            const moved = panMoved;
+            panning = null;
+            pointerStart = null;
+            if (!moved && selectedId) {
+                // 点空白：取消选中
                 select(null);
             }
+            dirty = true;
+            return;
         }
+
         pointerStart = null;
     }
 
-    function onPointerCancel() {
+    function onPointerCancel(event) {
+        activePointers.delete(event.pointerId);
+        if (activePointers.size < 2) {
+            pinch = null;
+        }
         dragging = null;
+        panning = null;
         pointerStart = null;
         dirty = true;
+    }
+
+    function onWheel(event) {
+        event.preventDefault();
+        const point = localPoint(event);
+        const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+        const factor = Math.exp(-delta * 0.0015);
+        zoomAt(point.x, point.y, view.k * factor);
+    }
+
+    function onPointerLeave() {
+        if (hoverId) {
+            hoverId = null;
+            canvas.style.cursor = 'default';
+            dirty = true;
+        }
     }
 
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerCancel);
-    canvas.addEventListener('pointerleave', () => {
-        if (hoverId) {
-            hoverId = null;
-            canvas.style.cursor = 'default';
-            dirty = true;
-        }
-    });
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
 
     let resizeObserver = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -376,11 +545,25 @@ export function render(container, nodesData, edgesData, dotNetRef) {
         destroyed: false,
         raf: 0,
         resizeObserver,
+        api: {
+            zoomBy(factor) {
+                zoomAt(w / 2, h / 2, view.k * factor);
+            },
+            reset() {
+                view.k = 1;
+                view.tx = 0;
+                view.ty = 0;
+                clampPan();
+                dirty = true;
+            },
+        },
         cleanup: [
             () => canvas.removeEventListener('pointerdown', onPointerDown),
             () => canvas.removeEventListener('pointermove', onPointerMove),
             () => canvas.removeEventListener('pointerup', onPointerUp),
             () => canvas.removeEventListener('pointercancel', onPointerCancel),
+            () => canvas.removeEventListener('pointerleave', onPointerLeave),
+            () => canvas.removeEventListener('wheel', onWheel),
             () => window.removeEventListener('resize', onWindowResize),
         ],
     };
@@ -390,4 +573,22 @@ export function render(container, nodesData, edgesData, dotNetRef) {
 
 export function notifyThemeChanged() {
     // 图谱页重新加载时按最新主题取色即可；保留接口避免调用方报错
+}
+
+export function zoomIn() {
+    if (state?.api) {
+        state.api.zoomBy(1.25);
+    }
+}
+
+export function zoomOut() {
+    if (state?.api) {
+        state.api.zoomBy(0.8);
+    }
+}
+
+export function resetView() {
+    if (state?.api) {
+        state.api.reset();
+    }
 }
