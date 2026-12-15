@@ -63,6 +63,16 @@
             </wc-waterfall>
         }
 
+        @if (!afterFirstLoad)
+        {
+            <div class="d-flex justify-center py-10">
+                <MProgressCircular Indeterminate
+                                   Size="36"
+                                   Width="3">
+                </MProgressCircular>
+            </div>
+        }
+
         <EmptyResult Show="afterFirstLoad && ShowDiaries.Count == 0"
                      Text="@(I18n.T("No diary"))">
         </EmptyResult>

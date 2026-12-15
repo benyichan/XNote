@@ -158,6 +158,7 @@
   "Please grant permission for the camera": "请开启相机权限",
   "Please grant permission for storage writing": "请开启存储写入权限",
   "Please grant permission for storage and reading": "请开启存储读取权限",
+  "Please grant notification permission": "请开启通知权限",
   "Granted": "已开启",
   "Not granted": "未开启",
   "View source": "查看源码",
@@ -553,5 +554,11 @@
   "Quote": "便签",
   "On this day reminder": "某年今日提醒",
   "View all": "查看全部",
-  "Random review": "随机回顾"
+  "Random review": "随机回顾",
+  "Revision history": "修改历史",
+  "No history": "暂无历史版本",
+  "Restore this version": "还原到此版本",
+  "Restore history confirm": "还原到该版本？当前内容会先保存为一个历史版本。",
+  "Knowledge graph": "知识图谱",
+  "Graph is empty": "暂无可展示的知识关联"
 }

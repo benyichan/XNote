@@ -39,6 +39,11 @@ namespace SwashbucklerDiary.Rcl.Services
 
         protected const string exportFileNameDateTimeFormat = "yyyyMMddHHmmss";
 
+        // 导入包安全边界：条目数上限 50000、解压后总体积上限 4GB（防 zip bomb）
+        protected const int maxZipEntries = 50000;
+
+        protected const long maxZipUncompressedBytes = 4L * 1024 * 1024 * 1024;
+
         protected JsonSerializerOptions jsonSerializerOptions = new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -412,7 +417,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
             }
 
-            await Task.Run(() => ZipFile.ExtractToDirectory(filePath, outputFolder)).ConfigureAwait(false);
+            await ExtractZipAsync(filePath, outputFolder).ConfigureAwait(false);
 
             Version? version = GetVersion(outputFolder);
 
@@ -424,7 +429,9 @@ namespace SwashbucklerDiary.Rcl.Services
             }
 
             SqliteConnection.ClearAllPools();
-            await _appFileSystem.CopyFileAsync(dbFiles[0], GetCurrentDatabasePath()).ConfigureAwait(false);
+            string currentDatabasePath = GetCurrentDatabasePath();
+            BackupCurrentDatabase(currentDatabasePath);
+            await _appFileSystem.CopyFileAsync(dbFiles[0], currentDatabasePath).ConfigureAwait(false);
             if (version is null)
             {
                 await AllUseNewResourceUriAsync().ConfigureAwait(false);
@@ -493,7 +500,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
             }
 
-            ZipFile.ExtractToDirectory(filePath, outputFolder);
+            await ExtractZipAsync(filePath, outputFolder).ConfigureAwait(false);
             Version? version = GetVersion(outputFolder);
 
             // 获取文件夹下的所有json文件
@@ -545,7 +552,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
             }
 
-            await Task.Run(() => ZipFile.ExtractToDirectory(filePath, outputFolder)).ConfigureAwait(false);
+            await ExtractZipAsync(filePath, outputFolder).ConfigureAwait(false);
 
             string[] mdFilePaths = Directory.GetFiles(outputFolder, "*.md", SearchOption.AllDirectories);
             if (mdFilePaths.Length == 0)
@@ -763,6 +770,71 @@ namespace SwashbucklerDiary.Rcl.Services
             await _diaryService.UpdateIncludesAsync(firstDiary);
             diaries.Remove(firstDiary);
             await _diaryService.DeleteAsync(diaries);
+        }
+
+        /// <summary>
+        /// 安全解压：限制条目数、解压后总体积，并校验每个条目落在 outputFolder 内（防 zip bomb / 路径穿越），重名条目覆盖
+        /// </summary>
+        protected static async Task ExtractZipAsync(string zipFilePath, string outputFolder)
+        {
+            await Task.Run(() =>
+            {
+                using var archive = ZipFile.OpenRead(zipFilePath);
+                if (archive.Entries.Count > maxZipEntries)
+                {
+                    throw new InvalidDataException($"Zip archive has too many entries: {archive.Entries.Count}");
+                }
+
+                string fullOutputFolder = Path.GetFullPath(outputFolder);
+                if (!fullOutputFolder.EndsWith(Path.DirectorySeparatorChar))
+                {
+                    fullOutputFolder += Path.DirectorySeparatorChar;
+                }
+
+                long totalLength = 0;
+                foreach (var entry in archive.Entries)
+                {
+                    totalLength += entry.Length;
+                    if (totalLength > maxZipUncompressedBytes)
+                    {
+                        throw new InvalidDataException("Zip archive is too large after extraction");
+                    }
+
+                    string destinationPath = Path.GetFullPath(Path.Combine(fullOutputFolder, entry.FullName));
+                    if (!destinationPath.StartsWith(fullOutputFolder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException($"Zip entry escapes output folder: {entry.FullName}");
+                    }
+
+                    if (string.IsNullOrEmpty(entry.Name))
+                    {
+                        Directory.CreateDirectory(destinationPath);
+                        continue;
+                    }
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+                    entry.ExtractToFile(destinationPath, overwrite: true);
+                }
+            }).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// 覆盖当前数据库前先备份一份到缓存目录；备份失败不阻断恢复流程
+        /// </summary>
+        private void BackupCurrentDatabase(string databasePath)
+        {
+            try
+            {
+                if (File.Exists(databasePath))
+                {
+                    string backupPath = Path.Combine(_appFileSystem.CacheDirectory, "DatabaseBeforeRestore.bak");
+                    File.Copy(databasePath, backupPath, overwrite: true);
+                }
+            }
+            catch (Exception)
+            {
+                // 备份失败不阻断恢复流程
+            }
         }
     }
 }

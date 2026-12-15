@@ -158,6 +158,7 @@
   "Please grant permission for the camera": "カメラの権限を許可してください",
   "Please grant permission for storage writing": "ストレージ書き込みの権限を許可してください",
   "Please grant permission for storage and reading": "ストレージの読み取りと書き込みの権限を許可してください",
+  "Please grant notification permission": "通知の許可を有効にしてください",
   "Granted": "許可済み",
   "Not granted": "未許可",
   "View source": "ソースを表示",
@@ -540,5 +541,11 @@
   "Quote": "カード",
   "On this day reminder": "この日の通知",
   "View all": "View all",
-  "Random review": "ランダムレビュー"
+  "Random review": "ランダムレビュー",
+  "Revision history": "Revision history",
+  "No history": "No history",
+  "Restore this version": "Restore this version",
+  "Restore history confirm": "Restore this version? The current content will be saved as a history version first.",
+  "Knowledge graph": "Knowledge graph",
+  "Graph is empty": "No links to visualize yet"
 }

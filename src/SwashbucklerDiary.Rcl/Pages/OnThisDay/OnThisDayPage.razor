@@ -19,11 +19,11 @@
             <span class="text--secondary text-caption">@CountText</span>
         </div>
 
-        @foreach (var group in Groups)
+        @foreach (var group in groups)
         {
             <div class="otd-year-group mb-6">
                 <div class="otd-year-label text--secondary text-subtitle-2 mb-2">
-                    @(group.Label)
+                    @(GroupLabel(group))
                 </div>
                 <wc-waterfall gap="12" cols="@cols">
                     @foreach (var item in group.Diaries)
@@ -37,7 +37,7 @@
             </div>
         }
 
-        <EmptyResult Show="Groups.Count == 0"
+        <EmptyResult Show="groups.Count == 0"
                      Text="@(I18n.T("No diaries on this day in past years"))">
         </EmptyResult>
     </MContainer>

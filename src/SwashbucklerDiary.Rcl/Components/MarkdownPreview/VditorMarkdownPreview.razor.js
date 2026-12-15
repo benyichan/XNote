@@ -130,6 +130,156 @@ function downgradeErrorMath(previewElement) {
     });
 }
 
+// 这些 language-xxx 代码块会被 Vditor 渲染成图表/公式，不是普通代码，不挂复制按钮与语言标签
+const DIAGRAM_LANGUAGES = new Set(['mermaid', 'flowchart', 'echarts', 'mindmap', 'plantuml', 'smiles', 'abc', 'graphviz', 'math']);
+
+// 代码块增强：语言标签 + 复制按钮。
+// Vditor.preview 自身不给预览态代码块加复制按钮（.vditor-copy 只在编辑模式生成），阅读页/卡片/分享卡此前都缺；
+// 幂等：同一 pre 重复执行 after 不会重复插入。
+function enhanceCodeBlocks(previewElement) {
+    if (!previewElement) {
+        return;
+    }
+
+    const copyLabel = (window.VditorI18n && window.VditorI18n.copy) || 'Copy';
+
+    previewElement.querySelectorAll('pre > code').forEach(code => {
+        const pre = code.parentElement;
+        if (!pre || pre.classList.contains('vditor-ir__marker--pre') || pre.classList.contains('vditor-wysiwyg__pre')) {
+            return;
+        }
+
+        const languageClass = Array.from(code.classList).find(c => c.startsWith('language-')) || '';
+        const lang = languageClass.replace('language-', '');
+        if (DIAGRAM_LANGUAGES.has(lang)) {
+            return;
+        }
+
+        if (pre.querySelector('.xnote-code-copy')) {
+            return;
+        }
+
+        pre.classList.add('xnote-code-block');
+
+        if (lang && lang !== 'plaintext') {
+            const badge = document.createElement('span');
+            badge.className = 'xnote-code-lang';
+            badge.textContent = lang;
+            pre.appendChild(badge);
+        }
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'xnote-code-copy';
+        button.setAttribute('aria-label', copyLabel);
+        button.title = copyLabel;
+        button.textContent = '⧉';
+        button.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            copyTextToClipboard(getCodeText(code)).then(ok => {
+                if (!ok) {
+                    return;
+                }
+                button.classList.add('copied');
+                button.textContent = '✓';
+                clearTimeout(button._xnoteTimer);
+                button._xnoteTimer = setTimeout(() => {
+                    button.classList.remove('copied');
+                    button.textContent = '⧉';
+                }, 1500);
+            });
+        });
+        pre.appendChild(button);
+    });
+}
+
+// 行号开启时 Vditor 会把行号节点追加进 code 内部，复制前先克隆并剔除行号节点
+function getCodeText(code) {
+    const clone = code.cloneNode(true);
+    clone.querySelectorAll('.vditor-linenumber__rows, .vditor-linenumber__temp').forEach(el => el.remove());
+    let text = clone.textContent || '';
+    if (text.endsWith('\n')) {
+        text = text.slice(0, -1);
+    }
+    return text;
+}
+
+function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text)
+            .then(() => true)
+            .catch(() => copyWithTextarea(text));
+    }
+    return Promise.resolve(copyWithTextarea(text));
+}
+
+function copyWithTextarea(text) {
+    try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+    } catch {
+        return false;
+    }
+}
+
+// 块 ID 增强（Obsidian 风格段落末尾 ` ^blockid`）：
+// 正文里保留 ^id 标记（便于再次编辑），预览时把标记从末尾文本节点里隐藏，
+// 并给所在段落挂上锚点 id（xnote-block-<小写块id>），供 [[标题#^块]] 链接的 #hash 滚动定位。
+// 幂等：同一段落重复执行不会重复处理（标记已删则正则不再命中）。
+const BLOCK_MARKER_REGEX = /\s+\^([A-Za-z0-9][A-Za-z0-9_-]*)\s*$/;
+
+function enhanceBlocks(previewElement) {
+    if (!previewElement) {
+        return;
+    }
+
+    previewElement.querySelectorAll('p, li').forEach(el => {
+        if (el.closest('pre') || el.classList.contains('vditor-wysiwyg__pre') || el.classList.contains('vditor-ir__marker--pre')) {
+            return;
+        }
+        // li 内含 p 时由内层 p 处理，避免重复
+        if (el.tagName === 'LI' && el.querySelector('p')) {
+            return;
+        }
+        // 只处理普通段落：内含代码块/表格的容器不处理
+        if (el.querySelector('pre, table, .xnote-code-block')) {
+            return;
+        }
+
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let lastText = null;
+        let node;
+        while ((node = walker.nextNode())) {
+            if (node.nodeValue && node.nodeValue.trim().length > 0) {
+                lastText = node;
+            }
+        }
+        if (!lastText) {
+            return;
+        }
+
+        const match = BLOCK_MARKER_REGEX.exec(lastText.nodeValue);
+        if (!match) {
+            return;
+        }
+
+        lastText.nodeValue = lastText.nodeValue.slice(0, match.index);
+        const blockId = 'xnote-block-' + match[1].toLowerCase();
+        if (!el.id) {
+            el.id = blockId;
+        }
+    });
+}
+
 function preview(dotNetCallbackRef, previewElement, text, options, optimize) {
     if (!previewElement) {
         return;
@@ -159,6 +309,8 @@ function preview(dotNetCallbackRef, previewElement, text, options, optimize) {
             after: () => {
                 processMediaElements(previewElement);
                 downgradeErrorMath(previewElement);
+                enhanceCodeBlocks(previewElement);
+                enhanceBlocks(previewElement);
                 if (optimize) {
                     handleUrlHash();
                     fixToc(previewElement);
@@ -176,6 +328,8 @@ function preview(dotNetCallbackRef, previewElement, text, options, optimize) {
             after: () => {
                 processMediaElements(previewElement);
                 downgradeErrorMath(previewElement);
+                enhanceCodeBlocks(previewElement);
+                enhanceBlocks(previewElement);
                 invokeAfter(dotNetCallbackRef);
             }
         };
@@ -227,6 +381,8 @@ async function md2htmlPreview(dotNetCallbackRef, previewElement, text, options, 
     }
 
     processMediaElements(previewElement);
+    enhanceCodeBlocks(previewElement);
+    enhanceBlocks(previewElement);
     if (patch) {
         handleUrlHash();
         fixToc(previewElement);

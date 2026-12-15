@@ -86,6 +86,15 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Inject]
         private MasaBlazor MasaBlazor { get; set; } = default!;
 
+        [Inject]
+        private IDiaryHistoryService HistoryService { get; set; } = default!;
+
+        [Inject]
+        private IDiaryLinkService LinkService { get; set; } = default!;
+
+        [Inject]
+        private IDiaryBlockService BlockService { get; set; } = default!;
+
         [Parameter]
         public Guid Id { get; set; }
 
@@ -121,6 +130,22 @@ namespace SwashbucklerDiary.Rcl.Pages
             await base.DisposeAsyncCore();
 
             BreakpointService.BreakpointChanged -= HandleBreakpointChange;
+        }
+
+        // 从修改历史页还原后返回阅读页：重新拉取日记并刷新双链/嵌入渲染
+        protected override async Task OnResume()
+        {
+            try
+            {
+                await UpdateDiary();
+                StateHasChanged();
+            }
+            catch (Exception)
+            {
+                // 刷新失败保留当前展示
+            }
+
+            await base.OnResume();
         }
 
         protected override void ReadSettings()
@@ -212,7 +237,34 @@ namespace SwashbucklerDiary.Rcl.Pages
 
                 var all = await DiaryService.QueryDiariesAsync();
                 var titleMap = WikiLinkHelper.BuildTitleMap(all);
-                displayContent = WikiLinkHelper.Transform(diary.Content, titleMap, urlScheme ?? SchemeConstants.XNote);
+
+                // 嵌入语法 ![[标题#^块]] 需要同步解析块内容：先异步取出用到的块，再交给同步 Transform
+                var blockCache = new Dictionary<(Guid, string), string?>();
+                if (diary.Content.Contains("![["))
+                {
+                    foreach (var token in WikiLinkHelper.ParseLinks(diary.Content))
+                    {
+                        if (!token.IsEmbed || string.IsNullOrEmpty(token.BlockId) || string.IsNullOrEmpty(token.Title))
+                        {
+                            continue;
+                        }
+
+                        if (titleMap.TryGetValue(token.Title, out var targetId))
+                        {
+                            var key = (targetId, token.BlockId!);
+                            if (!blockCache.ContainsKey(key))
+                            {
+                                blockCache[key] = await BlockService.GetBlockContentAsync(targetId, token.BlockId!);
+                            }
+                        }
+                    }
+                }
+
+                displayContent = WikiLinkHelper.Transform(
+                    diary.Content,
+                    titleMap,
+                    urlScheme ?? SchemeConstants.XNote,
+                    (targetId, blockId) => blockCache.TryGetValue((targetId, blockId), out var block) ? block : null);
             }
             catch (Exception)
             {
@@ -233,6 +285,7 @@ namespace SwashbucklerDiary.Rcl.Pages
                 new(this, "Copy link", "mdi:mdi-link-variant", CopyExternalLink),
                 new(this, "Look up", "quick_reference_all", OpenSearch),
                 new(this, "Referenced situation", "file_export", ReferencedSituation),
+                new(this, "Revision history", "history", RevisionHistory),
                 new(this, OutlineText, "format_list_bulleted", ()=> SettingChange(nameof(Setting.Outline), ref outline), ()=>enableMarkdown),
                 new(this, DefaultTemplateText, "space_dashboard", SetDefaultTemplateAsync, ()=>diary.Template),
                 new(this, PrivateText, PrivateIcon, DiaryPrivacyChanged,()=>privacyMode || showSetPrivacy)
@@ -257,6 +310,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             bool flag = await DiaryService.DeleteAsync(diary);
             if (flag)
             {
+                await CleanupAuxiliaryAsync(diary.Id);
                 await AlertService.SuccessAsync(I18n.T("Delete successfully"));
                 await NavigateToBack();
             }
@@ -264,6 +318,26 @@ namespace SwashbucklerDiary.Rcl.Pages
             {
                 await AlertService.ErrorAsync(I18n.T("Delete failed"));
             }
+        }
+
+        // 删除日记后清掉它名下的历史版本、块索引，并全量重建链接索引（其他日记指向它的链接退回未解析）
+        private async Task CleanupAuxiliaryAsync(Guid diaryId)
+        {
+            try
+            {
+                await HistoryService.ClearAsync(diaryId);
+                await BlockService.RemoveForDiaryAsync(diaryId);
+                await LinkService.RebuildAllAsync();
+            }
+            catch (Exception)
+            {
+                // 清理失败不影响删除结果
+            }
+        }
+
+        private void RevisionHistory()
+        {
+            To($"history/{diary.Id}");
         }
 
         private void ToWrite()
@@ -379,8 +453,10 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task ReferencedSituation()
         {
-            string referencedText = $"read/{diary.Id}";
-            var exist = await DiaryService.AnyAsync(it => (it.Content ?? string.Empty).Contains(referencedText ?? string.Empty, StringComparison.CurrentCultureIgnoreCase));
+            // 走链接索引（DiaryLinkModel）：保存时已提取 [[标题]] 与 read/{id} 引用，无需每次全表扫正文
+            await LinkService.EnsureIndexAsync();
+            var ids = await LinkService.GetBacklinkDiaryIdsAsync(diary.Id);
+            bool exist = ids.Count > 0;
             if (!exist)
             {
                 if (diary.Template)

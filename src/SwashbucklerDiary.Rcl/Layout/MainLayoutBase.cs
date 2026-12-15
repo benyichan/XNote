@@ -169,21 +169,35 @@ namespace SwashbucklerDiary.Rcl.Layout
 
         protected async void HandleThemeChanged(Shared.Theme theme)
         {
-            string mode = theme == Shared.Theme.Dark ? "dark" : "light";
-            await JSRuntime.EvaluateJavascript($"Vditor.setContentTheme('{mode}', '_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme');");
+            try
+            {
+                string mode = theme == Shared.Theme.Dark ? "dark" : "light";
+                await JSRuntime.EvaluateJavascript($"Vditor.setContentTheme('{mode}', '_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme');");
+                // 代码高亮样式是文档级单例，Vditor 只在渲染代码块时自己更新；主题切换时同步换到 github / github-dark
+                await JSRuntime.InvokeVoidAsync("setVditorHljsStyle", mode, $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2");
+            }
+            catch (Exception e)
+            {
+                // Vditor 未加载（当前页面无 Markdown 组件）时 EvaluateJavascript 可能抛 JS 异常；
+                // async void 不捕获会直接冒到 ErrorBoundary，这里只影响内容主题，静默记日志
+                Logger.LogDebug(e, "Set vditor content theme fail");
+            }
         }
 
         protected async Task UpdateDocumentProperty(CultureInfo cultureInfo)
         {
             // When html lang is not English, the vertical position of Chinese characters and icons cannot be aligned
             //await JSRuntime.EvaluateJavascript($"document.documentElement.lang = '{cultureInfo.Name}';");
-            await JSRuntime.EvaluateJavascript($"document.title = '{I18n.T("XNote")}';");
+            // 用 JSON 字面量做 JS 字符串，标题文案里含引号/反斜杠也不会破坏脚本
+            string titleLiteral = System.Text.Json.JsonSerializer.Serialize(I18n.T("XNote"));
+            await JSRuntime.EvaluateJavascript($"document.title = {titleLiteral};");
             await JSRuntime.EvaluateJavascript($"document.dir = '{(MasaBlazor.RTL ? "rtl" : "ltr")}';");
         }
 
         protected async Task UpdateBodyPaletteClass(string palette)
         {
-            if (string.IsNullOrWhiteSpace(palette))
+            // 白名单：调色板名会拼进 JS 字符串，导入的设置里出现任意文本时不执行
+            if (palette is not ("teal" or "indigo" or "amber"))
             {
                 return;
             }

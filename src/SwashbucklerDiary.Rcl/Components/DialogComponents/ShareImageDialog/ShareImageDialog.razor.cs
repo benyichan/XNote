@@ -1,6 +1,7 @@
 using Masa.Blazor;
 using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
@@ -71,6 +72,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private string ContentThemePath => $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme";
 
+        private string VditorCdnPath => $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2";
+
         private int diaryCount;
 
         private string nickname = string.Empty;
@@ -89,6 +92,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Inject]
         private IScreenshot ScreenshotService { get; set; } = default!;
+
+        [Inject]
+        private ILogger<ShareImageDialog> Logger { get; set; } = default!;
 
         [Parameter]
         public DiaryModel Value { get; set; } = new();
@@ -230,6 +236,12 @@ namespace SwashbucklerDiary.Rcl.Components
                     ["linkBase"] = MediaResourceManager.MarkdownLinkBase,
                     ["imgPathAllowSpace"] = true
                 },
+                // 分享卡局部主题（night=dark）下代码高亮跟随卡片而非 App 主题；关闭对话框时恢复
+                ["hljs"] = new Dictionary<string, object>()
+                {
+                    ["enable"] = true,
+                    ["style"] = mode == "dark" ? "github-dark" : "github",
+                },
             };
         }
 
@@ -282,6 +294,8 @@ namespace SwashbucklerDiary.Rcl.Components
             {
                 string mode = ThemeService.RealTheme == Shared.Theme.Dark ? "dark" : "light";
                 await JS.InvokeVoidAsync("restoreVditorContentTheme", mode, ContentThemePath);
+                // 高亮样式 link（#vditorHljsStyle）是文档级单例：night 卡片可能把它切到 github-dark，关闭后恢复为 App 当前主题
+                await JS.InvokeVoidAsync("setVditorHljsStyle", mode, VditorCdnPath);
             }
             catch (JSException)
             {
@@ -307,6 +321,11 @@ namespace SwashbucklerDiary.Rcl.Components
                 {
                     await AlertService.SuccessAsync(I18n.T("Export successfully"));
                     await HandleAchievements(Achievement.Export);
+                }
+                else
+                {
+                    // 用户取消保存对话框、权限不足或写入失败：此前完全静默，用户会以为已导出成功
+                    await AlertService.ErrorAsync(I18n.T("Export failed"));
                 }
             }
             else
@@ -343,11 +362,11 @@ namespace SwashbucklerDiary.Rcl.Components
             {
                 await CaptureAsync();
             }
-            catch (Exception ex) when (ex is JSException or TaskCanceledException or ObjectDisposedException)
+            catch (Exception ex)
             {
-                // snapdom 大画布导出可能因内存/脚本异常失败，兜底提示而不是让异常上抛崩宿主
+                // snapdom 大画布导出可能因内存/脚本异常失败；保存/分享的 IO 异常也在这里兜底，不冒到 ErrorBoundary
+                Logger.LogError(ex, "Share image export fail");
                 await AlertService.ErrorAsync(I18n.T("Export failed"));
-                _ = ex;
             }
             finally
             {

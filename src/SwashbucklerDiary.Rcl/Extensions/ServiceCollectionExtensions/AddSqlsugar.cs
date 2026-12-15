@@ -195,6 +195,9 @@ namespace SwashbucklerDiary.Rcl.Extensions
                     typeof(LocationModel),
                     typeof(ResourceModel),
                     typeof(DiaryResourceModel),
+                    typeof(DiaryHistoryModel),
+                    typeof(DiaryLinkModel),
+                    typeof(DiaryBlockModel),
                 };
 
                 foreach (var config in dataConfigs)

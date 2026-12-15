@@ -17,12 +17,12 @@ namespace SwashbucklerDiary.Maui.Platforms.Android
 
             if (intent?.Action == Intent.ActionBootCompleted)
             {
-                // 开机后闹钟已丢失，仅重排（不立即推送，避免重启即打扰）
-                OnThisDayNotificationScheduler.EnsureScheduled(context, true);
+                // 开机后闹钟已丢失，仅按当前设置重排（不立即推送，避免重启即打扰）
+                OnThisDayNotificationScheduler.EnsureScheduled(context, OnThisDayNotificationScheduler.IsEnabled());
                 return;
             }
 
-            OnThisDayNotificationScheduler.HandleAlarm(context);
+            _ = OnThisDayNotificationScheduler.HandleAlarmAsync(context);
         }
     }
 }

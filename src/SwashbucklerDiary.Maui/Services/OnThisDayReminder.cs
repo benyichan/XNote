@@ -42,11 +42,11 @@ namespace SwashbucklerDiary.Maui.Services
 
         public void CheckAndNotifyNow()
         {
-            // 后台线程执行：避免在 Blazor 渲染上下文里同步等待数据库查询导致卡顿
-            Task.Run(() =>
+            // 后台线程执行：避免在 Blazor 渲染上下文里等待数据库查询导致卡顿
+            Task.Run(async () =>
             {
                 var context = Android.App.Application.Context;
-                OnThisDayNotificationScheduler.CheckAndNotify(context);
+                await OnThisDayNotificationScheduler.CheckAndNotifyAsync(context).ConfigureAwait(false);
             });
         }
 

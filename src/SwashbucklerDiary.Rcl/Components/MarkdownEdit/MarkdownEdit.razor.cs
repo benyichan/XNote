@@ -122,6 +122,8 @@ namespace SwashbucklerDiary.Rcl.Components
             await mMarkdown.InsertValueAsync(value);
         }
 
+        public bool IsInitialized => _isEditorInitialized;
+
         public ValueTask<string?> GetValueAsync()
         {
             if (!_isEditorInitialized)
@@ -178,7 +180,9 @@ namespace SwashbucklerDiary.Rcl.Components
             };
             var previewHljs = new Dictionary<string, object>()
             {
-                { "lineNumber", codeLineNumber }
+                { "enable", true },
+                { "lineNumber", codeLineNumber },
+                { "style", theme == "dark" ? "github-dark" : "github" },
             };
             var previewMarkdown = new Dictionary<string, object?>()
             {

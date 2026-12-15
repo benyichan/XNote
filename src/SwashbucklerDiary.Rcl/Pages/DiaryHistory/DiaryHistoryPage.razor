@@ -1,0 +1,69 @@
+@page "/history/{id:guid}"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<MyAppBar Title="@(I18n.T("Revision history"))"
+          OnClick="NavigateToBack">
+</MyAppBar>
+
+<ScrollContainer Id="@scrollContainerId">
+    <MContainer Class="my-container"
+                Fluid="true">
+        @if (loading)
+        {
+            <div class="d-flex justify-center py-10">
+                <MProgressCircular Indeterminate
+                                   Size="36"
+                                   Width="3">
+                </MProgressCircular>
+            </div>
+        }
+        else if (histories.Count == 0)
+        {
+            <EmptyResult Show="true"
+                         Text="@(I18n.T("No history"))">
+            </EmptyResult>
+        }
+        else
+        {
+            <div class="history-list">
+                @foreach (var item in histories)
+                {
+                    <div @key="item.Id" class="history-card">
+                        <div class="history-card__body"
+                             @onclick="() => ToggleExpand(item.Id)">
+                            <div class="history-card__head">
+                                <span class="history-card__time">@item.CreateTime.ToString("yyyy-MM-dd HH:mm:ss")</span>
+                                <span class="history-card__meta">@GetLengthText(item)</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.Title))
+                            {
+                                <div class="history-card__title">@item.Title</div>
+                            }
+                            <div class="history-card__excerpt @(expandedId == item.Id ? "history-card__excerpt--full" : "")">@GetExcerpt(item)</div>
+                        </div>
+                        <div class="history-card__actions">
+                            <MButton Small
+                                     Text="true"
+                                     Color="primary"
+                                     OnClick="() => OnRestore(item)">
+                                @(I18n.T("Restore this version"))
+                            </MButton>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </MContainer>
+</ScrollContainer>
+
+<div class="right-bottom-float-area">
+    <BackTopButton Selector="@scrollContainerSelector">
+    </BackTopButton>
+</div>
+
+<DeleteDialog @bind-Visible="showRestore"
+              Title="@(I18n.T("Confirm restore"))"
+              Content="@(I18n.T("Restore history confirm"))"
+              OnOK="ConfirmRestore">
+</DeleteDialog>

@@ -154,6 +154,7 @@ namespace SwashbucklerDiary.Rcl.Pages
                     new()
                     {
                         new(this, "Achievement","trophy",() => To("achievement")),
+                        new(this, "Knowledge graph","mdi:mdi-graph-outline",() => To("graph")),
                         new(this, "Location","location_on",() => To("locationSetting")),
                     }
                 },

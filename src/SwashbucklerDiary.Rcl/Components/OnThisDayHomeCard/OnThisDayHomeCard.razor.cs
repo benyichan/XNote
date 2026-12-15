@@ -16,8 +16,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private static string Excerpt(DiaryModel diary)
         {
-            string content = diary.GetDisplayTitleAndContent(false).Content;
-            return string.IsNullOrEmpty(content) ? diary.GetDisplayTitleAndContent(false).Title : content;
+            // 之前调了两次 GetDisplayTitleAndContent（每次都做标题截断与去 markdown），一次取值即可
+            var (title, content) = diary.GetDisplayTitleAndContent(false);
+            return string.IsNullOrEmpty(content) ? title : content;
         }
 
         private async Task HandleMore()

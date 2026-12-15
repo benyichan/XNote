@@ -1,0 +1,54 @@
+@page "/graph"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<MyAppBar>
+    <MButton Icon="true"
+             OnClick="NavigateToBack">
+        <MIcon>
+            arrow_back
+        </MIcon>
+    </MButton>
+
+    <MToolbarTitle Class="font-weight-bold flex-grow-1">
+        @(I18n.T("Knowledge graph"))
+    </MToolbarTitle>
+
+    <MButton Icon="true"
+             Loading="_refreshing"
+             OnClick="ReloadAsync">
+        <MIcon>
+            refresh
+        </MIcon>
+    </MButton>
+</MyAppBar>
+
+<div class="graph-container">
+    @if (loading)
+    {
+        <div class="d-flex justify-center py-10">
+            <MProgressCircular Indeterminate
+                               Size="36"
+                               Width="3">
+            </MProgressCircular>
+        </div>
+    }
+
+    @if (!loading && nodeCount == 0)
+    {
+        <EmptyResult Show="true"
+                     Text="@(I18n.T("Graph is empty"))">
+        </EmptyResult>
+    }
+
+    <div @ref="graphRoot"
+         class="graph-root @(nodeCount == 0 ? "d-none" : "")">
+    </div>
+
+    @if (!loading && nodeCount > 0)
+    {
+        <div class="graph-tip text-caption text--secondary">
+            @($"{nodeCount} · {edgeCount}")
+        </div>
+    }
+</div>

@@ -1,5 +1,6 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using System.Text.RegularExpressions;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Extensions;
@@ -32,6 +33,9 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Inject]
         private BreakpointService BreakpointService { get; set; } = default!;
 
+        [Inject]
+        private ILogger<RandomReviewPage> Logger { get; set; } = default!;
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -49,6 +53,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             {
                 await LoadAsync();
                 Shuffle();
+                // 查询失败也要结束"加载中"，落到空态而不是永远转圈
                 afterFirstLoad = true;
                 StateHasChanged();
             }
@@ -57,7 +62,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         protected override async Task OnResume()
         {
             await LoadAsync();
-            Shuffle();
+            RefreshShowDiaries();
             await base.OnResume();
         }
 
@@ -70,8 +75,53 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task LoadAsync()
         {
-            // 全量查询后内存随机（与某年今日同款做法，天然排除隐私库隔离；模板在 Shuffle 时排除）
-            allDiaries = await DiaryService.QueryDiariesAsync();
+            try
+            {
+                // 全量查询后内存随机（与某年今日同款做法，天然排除隐私库隔离；模板在 Shuffle 时排除）
+                allDiaries = await DiaryService.QueryDiariesAsync();
+            }
+            catch (Exception e)
+            {
+                // 查询异常不应抛到渲染器（会弹整屏 ErrorDialog）
+                Logger.LogError(e, "Random review load fail");
+            }
+        }
+
+        // 从阅读页返回时只刷新已展示的 5 条内容（用户可能刚改过），不重新洗牌，避免丢掉正在浏览的这一批
+        private void RefreshShowDiaries()
+        {
+            if (ShowDiaries.Count == 0)
+            {
+                return;
+            }
+
+            var map = new Dictionary<Guid, DiaryModel>();
+            foreach (var diary in allDiaries)
+            {
+                map[diary.Id] = diary;
+            }
+
+            var refreshed = new List<DiaryModel>(ShowDiaries.Count);
+            foreach (var item in ShowDiaries)
+            {
+                if (map.TryGetValue(item.Id, out var latest))
+                {
+                    refreshed.Add(latest);
+                }
+            }
+
+            if (refreshed.Count < ShowDiaries.Count)
+            {
+                // 有条目已被删除：从剩余日记里随机补足，保持卡片数量不缩水
+                var existingIds = refreshed.Select(it => it.Id).ToHashSet();
+                var refill = allDiaries
+                    .Where(it => !it.Template && !existingIds.Contains(it.Id))
+                    .OrderBy(_ => Guid.NewGuid())
+                    .Take(ReviewCount - refreshed.Count);
+                refreshed.AddRange(refill);
+            }
+
+            ShowDiaries = refreshed;
         }
 
         private void Shuffle()
@@ -111,9 +161,18 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task ShuffleAsync()
         {
+            if (_refreshing)
+            {
+                return;
+            }
+
+            // Loading 指示覆盖整个刷新过程：重新拉取全库 + 洗牌，都是真实异步工作，不是摆设
             _refreshing = true;
+            StateHasChanged();
+
             try
             {
+                await LoadAsync();
                 Shuffle();
             }
             finally

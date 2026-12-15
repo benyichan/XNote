@@ -158,6 +158,7 @@
   "Please grant permission for the camera": "Пожалуйста, предоставьте разрешение для камеры",
   "Please grant permission for storage writing": "Пожалуйста, предоставьте разрешение на запись в хранилище",
   "Please grant permission for storage and reading": "Пожалуйста, предоставьте разрешение на чтение и запись в хранилище",
+  "Please grant notification permission": "Разрешите уведомления",
   "Granted": "Предоставлено",
   "Not granted": "Не предоставлено",
   "View source": "Посмотреть исходный код",
@@ -540,5 +541,11 @@
   "Quote": "Quote",
   "On this day reminder": "On this day reminder",
   "View all": "View all",
-  "Random review": "Случайный обзор"
+  "Random review": "Случайный обзор",
+  "Revision history": "Revision history",
+  "No history": "No history",
+  "Restore this version": "Restore this version",
+  "Restore history confirm": "Restore this version? The current content will be saved as a history version first.",
+  "Knowledge graph": "Knowledge graph",
+  "Graph is empty": "No links to visualize yet"
 }

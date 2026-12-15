@@ -1,5 +1,6 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
@@ -20,16 +21,26 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private List<DiaryModel> allDiaries = [];
 
+        // 按「所选日期」过滤分组的结果缓存：只在日期变化或数据重新加载时重建，而不是每次渲染都全量过滤 + 本地化
+        private List<OnThisDayGroup> groups = [];
+
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
 
         [Inject]
         private BreakpointService BreakpointService { get; set; } = default!;
 
+        [Inject]
+        private ILogger<OnThisDayPage> Logger { get; set; } = default!;
+
         private DateOnly SelectedDate
         {
             get => GetValue(DateOnly.FromDateTime(DateTime.Now));
-            set => SetValue(value);
+            set
+            {
+                SetValue(value);
+                RebuildGroups();
+            }
         }
 
         private int CurrentYear => DateTime.Now.Year;
@@ -38,33 +49,34 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             get
             {
-                int count = Groups.Sum(it => it.Diaries.Count);
+                int count = groups.Sum(it => it.Diaries.Count);
                 return I18n.T("{0} diaries", count);
             }
         }
 
-        private List<OnThisDayGroup> Groups
+        // 标签随当前语言实时计算（语言切换后无需重建分组也能生效）
+        private string GroupLabel(OnThisDayGroup group)
         {
-            get
-            {
-                var past = allDiaries
-                    .Where(it => it.CreateTime.Month == SelectedDate.Month
-                        && it.CreateTime.Day == SelectedDate.Day
-                        && it.CreateTime.Year < CurrentYear)
-                    .OrderByDescending(it => it.CreateTime.Year)
-                    .ThenBy(it => it.CreateTime.TimeOfDay)
-                    .ToList();
+            return $"{I18n.T("{0} years ago", CurrentYear - group.Year)} · {group.Year}";
+        }
 
-                return past
-                    .GroupBy(it => it.CreateTime.Year)
-                    .Select(g => new OnThisDayGroup()
-                    {
-                        Year = g.Key,
-                        Label = $"{I18n.T("{0} years ago", CurrentYear - g.Key)} · {g.Key}",
-                        Diaries = g.ToList(),
-                    })
-                    .ToList();
-            }
+        private void RebuildGroups()
+        {
+            var date = SelectedDate;
+            int currentYear = CurrentYear;
+            groups = allDiaries
+                .Where(it => it.CreateTime.Month == date.Month
+                    && it.CreateTime.Day == date.Day
+                    && it.CreateTime.Year < currentYear)
+                .OrderByDescending(it => it.CreateTime.Year)
+                .ThenBy(it => it.CreateTime.TimeOfDay)
+                .GroupBy(it => it.CreateTime.Year)
+                .Select(g => new OnThisDayGroup()
+                {
+                    Year = g.Key,
+                    Diaries = g.ToList(),
+                })
+                .ToList();
         }
 
         protected override void OnInitialized()
@@ -110,8 +122,17 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task LoadAsync()
         {
-            // 个人日记量级下全量查询后在内存按月日过滤（与日历页同款做法，天然排除模板与隐私库隔离）
-            allDiaries = await DiaryService.QueryDiariesAsync();
+            try
+            {
+                // 个人日记量级下全量查询后在内存按月日过滤（与日历页同款做法，天然排除模板与隐私库隔离）
+                allDiaries = await DiaryService.QueryDiariesAsync();
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e, "On this day load fail");
+            }
+
+            RebuildGroups();
         }
 
         private void UpdateCols()
@@ -133,8 +154,6 @@ namespace SwashbucklerDiary.Rcl.Pages
         private class OnThisDayGroup
         {
             public int Year { get; set; }
-
-            public string Label { get; set; } = string.Empty;
 
             public List<DiaryModel> Diaries { get; set; } = [];
         }

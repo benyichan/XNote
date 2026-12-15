@@ -158,6 +158,7 @@
   "Please grant permission for the camera": "الرجاء منح صلاحية الكاميرا",
   "Please grant permission for storage writing": "الرجاء منح صلاحية الكتابة على التخزين",
   "Please grant permission for storage and reading": "الرجاء منح صلاحيتي التخزين والقراءة",
+  "Please grant notification permission": "يرجى السماح بالإشعارات",
   "Granted": "ممنوحة",
   "Not granted": "غير ممنوحة",
   "View source": "عرض المصدر",
@@ -540,5 +541,11 @@
   "Quote": "Quote",
   "On this day reminder": "On this day reminder",
   "View all": "View all",
-  "Random review": "مراجعة عشوائية"
+  "Random review": "مراجعة عشوائية",
+  "Revision history": "Revision history",
+  "No history": "No history",
+  "Restore this version": "Restore this version",
+  "Restore history confirm": "Restore this version? The current content will be saved as a history version first.",
+  "Knowledge graph": "Knowledge graph",
+  "Graph is empty": "No links to visualize yet"
 }

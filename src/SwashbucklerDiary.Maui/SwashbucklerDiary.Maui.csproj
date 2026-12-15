@@ -3,6 +3,8 @@
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- 仅 Windows 本机打包 Android 时使用：-p:XNoteAndroidOnly=true 避免 restore 其他平台触发缺失 workload 报错 -->
+		<TargetFrameworks Condition="'$(XNoteAndroidOnly)' == 'true'">net10.0-android</TargetFrameworks>
 
 		<!-- Note for MacCatalyst:
             The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.

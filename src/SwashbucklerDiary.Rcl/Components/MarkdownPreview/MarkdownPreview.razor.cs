@@ -172,7 +172,10 @@ namespace SwashbucklerDiary.Rcl.Components
                 ["icon"] = "material",
                 ["hljs"] = new Dictionary<string, object>()
                 {
-                    ["lineNumber"] = codeLineNumber
+                    ["enable"] = true,
+                    ["lineNumber"] = codeLineNumber,
+                    // 高亮样式随主题：暗色用 github-dark，避免暗色阅读页里出现浅底代码块
+                    ["style"] = mode == "dark" ? "github-dark" : "github",
                 },
                 ["markdown"] = new Dictionary<string, object?>()
                 {

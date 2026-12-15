@@ -158,6 +158,7 @@
   "Please grant permission for the camera": "Por favor, conceda permissão para a câmera",
   "Please grant permission for storage writing": "Por favor, conceda permissão de escrita no armazenamento",
   "Please grant permission for storage and reading": "Por favor, conceda permissão de leitura e escrita no armazenamento",
+  "Please grant notification permission": "Permita a permissão de notificações",
   "Granted": "Concedido",
   "Not granted": "Não concedido",
   "View source": "Ver código-fonte",
@@ -540,5 +541,11 @@
   "Quote": "Quote",
   "On this day reminder": "On this day reminder",
   "View all": "View all",
-  "Random review": "Revisão aleatória"
+  "Random review": "Revisão aleatória",
+  "Revision history": "Revision history",
+  "No history": "No history",
+  "Restore this version": "Restore this version",
+  "Restore history confirm": "Restore this version? The current content will be saved as a history version first.",
+  "Knowledge graph": "Knowledge graph",
+  "Graph is empty": "No links to visualize yet"
 }

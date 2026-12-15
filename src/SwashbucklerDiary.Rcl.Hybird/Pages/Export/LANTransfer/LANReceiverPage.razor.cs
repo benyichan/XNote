@@ -139,21 +139,44 @@ namespace SwashbucklerDiary.Rcl.Pages
             {
                 AlertService.StartLoading(I18n.T("Importing"));
 
-                bool isSuccess = await DiaryFileManager.ImportJsonAsync(path);
-
-                if (!isSuccess)
+                try
                 {
+                    bool isSuccess = await DiaryFileManager.ImportJsonAsync(path);
+
+                    if (!isSuccess)
+                    {
+                        transferDialogTitle = "Import failed";
+                        await AlertService.ErrorAsync(I18n.T("Import failed"));
+                    }
+                    else
+                    {
+                        maxPercentage = 100;
+                        transferDialogTitle = "Receive successfully";
+                        await AlertService.SuccessAsync(I18n.T("Receive successfully"));
+                    }
+                }
+                catch (Exception e)
+                {
+                    // 损坏/非法的压缩包不能让异常冒到 ErrorBoundary（整屏错误页）
+                    Logger.LogError(e, "LAN receive import fail");
                     transferDialogTitle = "Import failed";
                     await AlertService.ErrorAsync(I18n.T("Import failed"));
                 }
-                else
+                finally
                 {
-                    maxPercentage = 100;
-                    transferDialogTitle = "Receive successfully";
-                    await AlertService.SuccessAsync(I18n.T("Receive successfully"));
+                    AlertService.StopLoading();
+                    try
+                    {
+                        if (File.Exists(path))
+                        {
+                            File.Delete(path);
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Logger.LogWarning(e, "LAN receive temp file delete fail");
+                    }
                 }
-
-                AlertService.StopLoading();
 
                 StateHasChanged();
             });

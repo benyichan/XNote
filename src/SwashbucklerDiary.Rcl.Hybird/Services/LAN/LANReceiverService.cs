@@ -38,6 +38,13 @@ namespace SwashbucklerDiary.Rcl.Services
 
         private readonly IAppFileSystem _appFileSystem;
 
+        // 接收端边界：单次接收上限 1GB、文件名长度上限 255 字节、单次读取超时 30 秒
+        private const long MaxReceiveBytes = 1024L * 1024 * 1024;
+
+        private const int MaxFileNameBytes = 255;
+
+        private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(30);
+
         public bool IsMulticasting => udpClientCTS is not null && !udpClientCTS.IsCancellationRequested;
 
         public bool IsReceiving => tcpClientCTS is not null && !tcpClientCTS.IsCancellationRequested;
@@ -171,17 +178,25 @@ namespace SwashbucklerDiary.Rcl.Services
 
                     ReceiveStart?.Invoke();
 
-                    // 读取文件大小
+                    // 读取文件大小（上限校验：拒绝 0/负值/超大声明，避免耗尽磁盘）
                     var sizeBuffer = new byte[8];
-                    await stream.ReadExactlyAsync(sizeBuffer, tcpClientCTS.Token).ConfigureAwait(false);
+                    await ReadExactlyWithTimeoutAsync(stream, sizeBuffer, tcpClientCTS.Token).ConfigureAwait(false);
                     var fileSize = BitConverter.ToInt64(sizeBuffer);
+                    if (fileSize <= 0 || fileSize > MaxReceiveBytes)
+                    {
+                        throw new InvalidDataException($"Invalid file size: {fileSize}");
+                    }
 
-                    // 接收文件名长度和文件名
+                    // 接收文件名长度和文件名（长度校验：避免对端声明超大长度导致 new byte[] OOM）
                     byte[] fileNameLengthBytes = new byte[4];
-                    await stream.ReadExactlyAsync(fileNameLengthBytes, tcpClientCTS.Token).ConfigureAwait(false);
+                    await ReadExactlyWithTimeoutAsync(stream, fileNameLengthBytes, tcpClientCTS.Token).ConfigureAwait(false);
                     int fileNameLength = BitConverter.ToInt32(fileNameLengthBytes, 0);
+                    if (fileNameLength <= 0 || fileNameLength > MaxFileNameBytes)
+                    {
+                        throw new InvalidDataException($"Invalid file name length: {fileNameLength}");
+                    }
                     byte[] fileNameBytes = new byte[fileNameLength];
-                    await stream.ReadExactlyAsync(fileNameBytes, tcpClientCTS.Token).ConfigureAwait(false);
+                    await ReadExactlyWithTimeoutAsync(stream, fileNameBytes, tcpClientCTS.Token).ConfigureAwait(false);
                     string fileName = Encoding.UTF8.GetString(fileNameBytes);
 
                     var tempPath = Path.Combine(_appFileSystem.CacheDirectory, $"{Guid.NewGuid()}.zip");
@@ -194,8 +209,16 @@ namespace SwashbucklerDiary.Rcl.Services
                         int bytesRead;
                         var lastReportTime = DateTime.MinValue;
 
-                        while ((bytesRead = await stream.ReadAsync(buffer).ConfigureAwait(false)) > 0)
+                        // 以声明的 fileSize 为上界读取，不多收一个字节；每次读取均带超时，对端只连不发不会永久卡住
+                        while (totalBytesRead < fileSize)
                         {
+                            int toRead = (int)Math.Min(buffer.Length, fileSize - totalBytesRead);
+                            bytesRead = await ReadWithTimeoutAsync(stream, buffer.AsMemory(0, toRead), tcpClientCTS.Token).ConfigureAwait(false);
+                            if (bytesRead == 0)
+                            {
+                                break;
+                            }
+
                             await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), tcpClientCTS.Token).ConfigureAwait(false);
                             totalBytesRead += bytesRead;
 
@@ -210,6 +233,8 @@ namespace SwashbucklerDiary.Rcl.Services
 
                         if (totalBytesRead != fileSize)
                         {
+                            await fileStream.DisposeAsync().ConfigureAwait(false);
+                            TryDeleteTempFile(tempPath);
                             ReceiveCanceled?.Invoke();
                         }
                         else
@@ -247,8 +272,51 @@ namespace SwashbucklerDiary.Rcl.Services
             });
         }
 
-        public LANDeviceInfo GetLocalLANDeviceInfo()
+        private static async Task<int> ReadWithTimeoutAsync(NetworkStream stream, Memory<byte> buffer, CancellationToken cancellationToken)
         {
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(ReadTimeout);
+            try
+            {
+                return await stream.ReadAsync(buffer, timeoutCts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new TimeoutException("LAN receive read timed out");
+            }
+        }
+
+        private static async Task ReadExactlyWithTimeoutAsync(NetworkStream stream, Memory<byte> buffer, CancellationToken cancellationToken)
+        {
+            int read = 0;
+            while (read < buffer.Length)
+            {
+                int n = await ReadWithTimeoutAsync(stream, buffer[read..], cancellationToken).ConfigureAwait(false);
+                if (n == 0)
+                {
+                    throw new EndOfStreamException("LAN receive stream closed unexpectedly");
+                }
+
+                read += n;
+            }
+        }
+
+        private void TryDeleteTempFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogWarning(e, "LAN receive temp file delete fail");
+            }
+        }
+
+        public LANDeviceInfo GetLocalLANDeviceInfo()        {
             string deviceName = _platformIntegration.DeviceName;
             string ipAddress = LANHelper.GetLocalIPv4Address();
             var devicePlatform = _platformIntegration.CurrentPlatform.OS;

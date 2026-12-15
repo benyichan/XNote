@@ -59,6 +59,13 @@ namespace SwashbucklerDiary.Rcl.Components
                     { "current", mode },
                     { "path", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme" }
                 },
+                // 代码高亮：此前卡片/分享卡未显式配置，依赖 Vditor 默认（固定 light github 样式、不跟随行号设置）
+                ["hljs"] = new Dictionary<string, object>()
+                {
+                    ["enable"] = true,
+                    ["lineNumber"] = SettingService.Get(s => s.CodeLineNumber),
+                    ["style"] = mode == "dark" ? "github-dark" : "github",
+                },
                 ["markdown"] = new Dictionary<string, object?>()
                 {
                     ["toc"] = true,

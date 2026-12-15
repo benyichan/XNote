@@ -23,13 +23,12 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private async Task HandleOnChange(bool value)
         {
+            // 先持久化设置，再执行调用方的附加逻辑（例如通知开关需要读取刚写入的设置来决定是否排期）
+            await SettingService.SetAsync(SettingKey, value);
+
             if (OnChange.HasDelegate)
             {
                 await OnChange.InvokeAsync((SettingKey, value));
-            }
-            else
-            {
-                await SettingService.SetAsync(SettingKey, value);
             }
         }
     }

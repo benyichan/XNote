@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Services;
 
@@ -14,6 +15,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IDiaryFileManager DiaryFileManager { get; set; } = default!;
+
+        [Inject]
+        private ILogger<LocalBackupsPage> Logger { get; set; } = default!;
 
         private async Task Backups()
         {
@@ -36,6 +40,12 @@ namespace SwashbucklerDiary.Rcl.Pages
                 {
                     await AlertService.SuccessAsync(I18n.T("Backup successful"));
                 }
+            }
+            catch (Exception e)
+            {
+                // 导出/保存异常统一提示，不让异常冒到 ErrorBoundary 整屏报错
+                Logger.LogError(e, "Backup fail");
+                await AlertService.ErrorAsync(I18n.T("Backup failed"));
             }
             finally
             {
@@ -79,6 +89,12 @@ namespace SwashbucklerDiary.Rcl.Pages
                 {
                     await AlertService.ErrorAsync(I18n.T("Restore failed"));
                 }
+            }
+            catch (Exception e)
+            {
+                // 非 zip、损坏的压缩包、包内缺少 .db3 等都会抛异常：给「恢复失败」提示而不是整屏错误页
+                Logger.LogError(e, "Restore fail");
+                await AlertService.ErrorAsync(I18n.T("Restore failed"));
             }
             finally
             {

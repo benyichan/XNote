@@ -206,8 +206,16 @@ namespace SwashbucklerDiary.Rcl.Pages
             try
             {
                 using var stream = await WebDAVService.DownloadAsync(destFileName);
-                await DiaryFileManager.ImportDBAsync(stream);
-                await AlertService.SuccessAsync(I18n.T("Pull successfully"));
+                bool isSuccess = await DiaryFileManager.ImportDBAsync(stream);
+                if (isSuccess)
+                {
+                    await AlertService.SuccessAsync(I18n.T("Pull successfully"));
+                }
+                else
+                {
+                    // 压缩包里没有可用的 .db3 时 ImportDBAsync 返回 false，此前被忽略、仍提示成功
+                    await AlertService.ErrorAsync(I18n.T("Pull failed"));
+                }
             }
             catch (HttpRequestException e)
             {

@@ -107,7 +107,17 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             if (args.value)
             {
-                await OnThisDayReminder.RequestPermissionAsync();
+                bool granted = await OnThisDayReminder.RequestPermissionAsync();
+                if (!granted)
+                {
+                    // 通知权限被拒绝：开关回退为关并落库，避免"开着但永远不提醒"的假象
+                    onThisDayReminder = false;
+                    await SettingService.SetAsync(s => s.OnThisDayNotificationEnabled, false);
+                    OnThisDayReminder.Cancel();
+                    await AlertService.InfoAsync(I18n.T("Please grant notification permission"));
+                    return;
+                }
+
                 OnThisDayReminder.EnsureScheduled();
             }
             else

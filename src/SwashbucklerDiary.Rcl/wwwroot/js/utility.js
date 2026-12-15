@@ -42,3 +42,20 @@ function restoreVditorContentTheme(mode, path) {
         // 静默：仅影响主题外观
     }
 }
+
+// 切换 vditor 全局代码高亮样式（#vditorHljsStyle 是文档级单例，Vditor 自身只在渲染代码块时更新它）
+function setVditorHljsStyle(mode, cdn) {
+    try {
+        const link = document.getElementById('vditorHljsStyle');
+        if (!link || !cdn) {
+            return;
+        }
+        const style = mode === 'dark' ? 'github-dark' : 'github';
+        const href = `${cdn.replace(/\/$/, '')}/dist/js/highlight.js/styles/${style}.min.css`;
+        if (link.getAttribute('href') !== href) {
+            link.setAttribute('href', href);
+        }
+    } catch (e) {
+        // 静默：仅影响代码块配色
+    }
+}

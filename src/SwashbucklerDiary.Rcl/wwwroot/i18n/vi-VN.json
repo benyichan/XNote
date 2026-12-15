@@ -158,6 +158,7 @@
   "Please grant permission for the camera": "Hãy cấp quyền máy ảnh",
   "Please grant permission for storage writing": "Hãy cấp quyền ghi lưu trữ",
   "Please grant permission for storage and reading": "Hãy cấp quyền đọc lưu trữ",
+  "Please grant notification permission": "Vui lòng cấp quyền thông báo",
   "Granted": "Đã cấp",
   "Not granted": "Chưa cấp",
   "View source": "Xem mã nguồn",
@@ -540,5 +541,11 @@
   "Quote": "Quote",
   "On this day reminder": "On this day reminder",
   "View all": "View all",
-  "Random review": "Xem lại ngẫu nhiên"
+  "Random review": "Xem lại ngẫu nhiên",
+  "Revision history": "Revision history",
+  "No history": "No history",
+  "Restore this version": "Restore this version",
+  "Restore history confirm": "Restore this version? The current content will be saved as a history version first.",
+  "Knowledge graph": "Knowledge graph",
+  "Graph is empty": "No links to visualize yet"
 }

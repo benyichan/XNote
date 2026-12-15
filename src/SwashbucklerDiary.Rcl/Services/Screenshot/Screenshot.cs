@@ -10,8 +10,6 @@ namespace SwashbucklerDiary.Rcl.Services
 
         private readonly IProxyService _proxyService;
 
-        private readonly string screenshotFileName = "Screenshot.png";
-
         public Screenshot(ScreenshotJSModule module,
             IAppFileSystem appFileSystem,
             IProxyService proxyService)
@@ -25,7 +23,8 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             using var stream = await _module.GetScreenshotStream(selector, _proxyService.ProxyUrl, scale);
             if (stream is null) return null;
-            return await _appFileSystem.CreateTempFileAsync(screenshotFileName, stream);
+            // 每次截图用独立临时文件名：固定 "Screenshot.png" 时并发/连续导出会互相覆盖
+            return await _appFileSystem.CreateTempFileAsync($"Screenshot_{Guid.NewGuid():N}.png", stream);
         }
     }
 }

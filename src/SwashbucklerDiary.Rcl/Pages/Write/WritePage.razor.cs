@@ -1,5 +1,6 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
@@ -67,6 +68,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private PeriodicTimer? timer;
 
+        // 自动保存（PeriodicTimer）、切后台（Stopped）、返回（HistoryAction）会并发触发保存，串行化避免交错写库与误删
+        private readonly SemaphoreSlim saveLock = new(1, 1);
+
         private MarkdownEdit markdownEdit = default!;
 
         private TextareaEdit textareaEdit = default!;
@@ -100,6 +104,21 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private BreakpointService BreakpointService { get; set; } = default!;
+
+        [Inject]
+        private ILogger<WritePage> Logger { get; set; } = default!;
+
+        [Inject]
+        private IDiaryHistoryService HistoryService { get; set; } = default!;
+
+        [Inject]
+        private IDiaryLinkService LinkService { get; set; } = default!;
+
+        [Inject]
+        private IDiaryBlockService BlockService { get; set; } = default!;
+
+        // 最近一次成功落库的 Title/Content 快照：自动保存时内容未变则跳过历史快照与索引重建
+        private string? lastSavedSnapshot;
 
         [SupplyParameterFromQuery]
         private Guid? TagId { get; set; }
@@ -254,6 +273,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
 
             this.diary = diary;
+            lastSavedSnapshot = BuildSnapshot(diary);
         }
 
         private void InitCreateTime()
@@ -324,14 +344,28 @@ namespace SwashbucklerDiary.Rcl.Pages
         private async void LeaveAppSaveDiary()
         {
             timer?.Dispose();
-            await SaveDiaryAsync(true);
+            try
+            {
+                await SaveDiaryAsync(true);
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e, "LeaveAppSaveDiary");
+            }
         }
 
         private async Task LeavePageSaveDiary()
         {
             NavigateController.RemoveHistoryAction(LeavePageSaveDiary);
             timer?.Dispose();
-            await SaveDiaryAsync();
+            try
+            {
+                await SaveDiaryAsync();
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e, "LeavePageSaveDiary");
+            }
         }
 
         private void ResumeApp()
@@ -341,64 +375,182 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task SaveDiaryAsync(bool background = false)
         {
-            if (enableMarkdown)
+            await saveLock.WaitAsync();
+            try
             {
-                if (!background)
+                if (enableMarkdown)
                 {
-                    overlay = true;
-                    await InvokeAsync(StateHasChanged);
+                    // 编辑器尚未就绪时 GetValueAsync 返回 null，此时绝不能把 null 当作"用户清空了内容"，
+                    // 否则 Update 模式会进入删除分支把已有日记删掉；跳过本次保存，等下一轮自动保存
+                    if (markdownEdit is null || !markdownEdit.IsInitialized)
+                    {
+                        return;
+                    }
+
+                    if (!background)
+                    {
+                        overlay = true;
+                        await InvokeAsync(StateHasChanged);
+                    }
+
+                    try
+                    {
+                        // https://github.com/Vanessa219/vditor/issues/1307
+                        // https://github.com/Vanessa219/vditor/issues/574
+                        await Task.Delay(120);
+                        string? content = await markdownEdit.GetValueAsync();
+                        if (content is null)
+                        {
+                            return;
+                        }
+
+                        diary.Content = content;
+                    }
+                    finally
+                    {
+                        if (!background)
+                        {
+                            overlay = false;
+                            await InvokeAsync(StateHasChanged);
+                        }
+                    }
                 }
 
-                // https://github.com/Vanessa219/vditor/issues/1307
-                // https://github.com/Vanessa219/vditor/issues/574
-                await Task.Delay(120);
-                diary.Content = await markdownEdit.GetValueAsync();
-
-                if (!background)
+                if (string.IsNullOrWhiteSpace(diary.Content))
                 {
-                    overlay = false;
-                    await InvokeAsync(StateHasChanged);
-                }
-            }
+                    if (diaryEditMode == DiaryEditMode.Update)
+                    {
+                        // 删除成功后再切换为 Add 模式，避免删除失败时下一次保存重复插入
+                        bool isDeleted = await DiaryService.DeleteAsync(diary);
+                        if (isDeleted)
+                        {
+                            diaryEditMode = DiaryEditMode.Add;
+                            lastSavedSnapshot = null;
+                            await CleanupAuxiliaryAsync(diary.Id);
+                        }
+                    }
 
-            if (string.IsNullOrWhiteSpace(diary.Content))
-            {
-                if (diaryEditMode == DiaryEditMode.Update)
-                {
-                    diaryEditMode = DiaryEditMode.Add;
-                    await DiaryService.DeleteAsync(diary);
+                    return;
                 }
 
-                return;
-            }
-
-            diary.Resources = MediaResourceManager.GetDiaryResources(diary.Content);
-            diary.UpdateTime = DateTime.Now;
-            if (diaryEditMode == DiaryEditMode.Add)
-            {
-                diaryEditMode = DiaryEditMode.Update;
-                bool isSuccess = await DiaryService.AddAsync(diary);
-
-                if (!isSuccess)
+                diary.Resources = MediaResourceManager.GetDiaryResources(diary.Content);
+                diary.UpdateTime = DateTime.Now;
+                string snapshot = BuildSnapshot(diary);
+                if (diaryEditMode == DiaryEditMode.Add)
                 {
-                    await AlertService.ErrorAsync(I18n.T("Add failed"));
+                    diaryEditMode = DiaryEditMode.Update;
+                    bool isSuccess = await DiaryService.AddAsync(diary);
+
+                    if (!isSuccess)
+                    {
+                        await AlertService.ErrorAsync(I18n.T("Add failed"));
+                    }
+                    else
+                    {
+                        _ = HandleAchievements(background, DiaryEditMode.Add);
+                        // 新增日记可能让别的日记里早已写下的 [[标题]] 变得可解析：全量重建链接索引
+                        await IndexDiaryAsync(diary, true);
+                        lastSavedSnapshot = snapshot;
+                    }
                 }
                 else
                 {
-                    _ = HandleAchievements(background, DiaryEditMode.Add);
+                    bool changed = lastSavedSnapshot is null || lastSavedSnapshot != snapshot;
+                    bool titleChanged = false;
+                    if (changed)
+                    {
+                        // 覆盖前把库里的旧版本记入修改历史（60 秒节流 + 同 hash 去重由服务内部处理）
+                        titleChanged = await RecordHistoryBeforeUpdateAsync(diary);
+                    }
+
+                    bool isSuccess = await DiaryService.UpdateIncludesAsync(diary);
+                    if (!isSuccess)
+                    {
+                        await AlertService.ErrorAsync(I18n.T("Change failed"));
+                    }
+                    else
+                    {
+                        _ = HandleAchievements(background, DiaryEditMode.Update);
+                        if (changed)
+                        {
+                            // 标题变了会影响全库 [[标题]] 解析；只改正文时重建本篇即可
+                            await IndexDiaryAsync(diary, titleChanged);
+                            lastSavedSnapshot = snapshot;
+                        }
+                    }
                 }
             }
-            else
+            finally
             {
-                bool isSuccess = await DiaryService.UpdateIncludesAsync(diary);
-                if (!isSuccess)
+                saveLock.Release();
+            }
+        }
+
+        private static string BuildSnapshot(DiaryModel diary)
+        {
+            return (diary.Title ?? string.Empty) + "\u0001" + (diary.Content ?? string.Empty);
+        }
+
+        // 保存覆盖前：读库里旧版本，与即将写入的内容不同则记一条历史快照；返回标题是否发生变化
+        private async Task<bool> RecordHistoryBeforeUpdateAsync(DiaryModel newDiary)
+        {
+            try
+            {
+                var old = await DiaryService.FindAsync(newDiary.Id);
+                if (old is null)
                 {
-                    await AlertService.ErrorAsync(I18n.T("Change failed"));
+                    return false;
+                }
+
+                if (old.Title == newDiary.Title && old.Content == newDiary.Content)
+                {
+                    return false;
+                }
+
+                await HistoryService.RecordAsync(old.Id, old.Title, old.Content);
+                return old.Title != newDiary.Title;
+            }
+            catch (Exception e)
+            {
+                Logger.LogWarning(e, "Record history before update fail");
+                return false;
+            }
+        }
+
+        // 保存成功后：重建该日记的块索引与链接索引（异常在服务内消化，不阻断保存）
+        // rebuildAllLinks = true 时全量重建链接索引（新增 / 标题变化会影响别的日记的 [[标题]] 解析）
+        private async Task IndexDiaryAsync(DiaryModel savedDiary, bool rebuildAllLinks = false)
+        {
+            try
+            {
+                await BlockService.RebuildForDiaryAsync(savedDiary.Id, savedDiary.Content);
+                if (rebuildAllLinks)
+                {
+                    await LinkService.RebuildAllAsync();
                 }
                 else
                 {
-                    _ = HandleAchievements(background, DiaryEditMode.Update);
+                    await LinkService.RebuildForDiaryAsync(savedDiary);
                 }
+            }
+            catch (Exception e)
+            {
+                Logger.LogWarning(e, "Index diary fail");
+            }
+        }
+
+        private async Task CleanupAuxiliaryAsync(Guid diaryId)
+        {
+            try
+            {
+                await HistoryService.ClearAsync(diaryId);
+                await BlockService.RemoveForDiaryAsync(diaryId);
+                // 删除日记后全量重建链接索引：其他日记里指向它的链接退回未解析状态
+                await LinkService.RebuildAllAsync();
+            }
+            catch (Exception e)
+            {
+                Logger.LogWarning(e, "Cleanup diary auxiliary fail");
             }
         }
 
@@ -485,7 +637,15 @@ namespace SwashbucklerDiary.Rcl.Pages
             timer = new PeriodicTimer(TimeSpan.FromSeconds(editAutoSave));
             while (await timer.WaitForNextTickAsync())
             {
-                await SaveDiaryAsync(true);
+                try
+                {
+                    await SaveDiaryAsync(true);
+                }
+                catch (Exception e)
+                {
+                    // 单次自动保存失败不应终止后续定时器循环
+                    Logger.LogError(e, "Auto save diary fail");
+                }
             }
         }
 
