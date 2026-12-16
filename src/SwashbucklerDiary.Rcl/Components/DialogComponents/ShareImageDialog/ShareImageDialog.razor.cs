@@ -49,6 +49,7 @@ namespace SwashbucklerDiary.Rcl.Components
         private static readonly (string Id, string Name)[] Themes =
         [
             ("flomo", "Flomo"),
+            ("memo", "Memo"),
             ("quote", "Quote"),
             ("archival", "Archival"),
             ("paper", "Paper"),
@@ -56,6 +57,10 @@ namespace SwashbucklerDiary.Rcl.Components
             ("gradient", "Gradient"),
             ("night", "Night"),
         ];
+
+        // 页脚署名预设：brace=大括号点线（原有）、dash=短横线（flomo 参考图同款）、
+        // centered=居中间隔点、stacked=署名+日期两行右对齐、spaced=大写字距
+        private static readonly string[] FooterStyles = ["brace", "dash", "centered", "stacked", "spaced"];
 
         // 文字配色方案：flomo 品牌青绿为基础，衍生靛蓝与琥珀
         private static readonly (string Id, string Name)[] Palettes =
@@ -130,6 +135,7 @@ namespace SwashbucklerDiary.Rcl.Components
         private static readonly Dictionary<string, string> ThemeDefaultPalettes = new()
         {
             ["flomo"] = "teal",
+            ["memo"] = "amber",
             ["quote"] = "amber",
             ["archival"] = "amber",
             ["paper"] = "amber",
@@ -175,6 +181,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private bool IsQuote => theme == "quote";
 
+        private bool IsMemo => theme == "memo";
+
         private string ArchivalDate => diary.CreateTime.ToString("MM/dd");
 
         private string QuoteDate => diary.CreateTime.ToString("yyyy-MM-dd");
@@ -182,6 +190,35 @@ namespace SwashbucklerDiary.Rcl.Components
         private string ChapterText => $"Chapter. {diaryCount}";
 
         private string FooterName => string.IsNullOrWhiteSpace(nickname) ? "XNote" : nickname;
+
+        private string footerStyle = "dash";
+
+        private string MemoDateLine => $"{diary.CreateTime:yyyy.MM.dd} / {diaryCount} MEMOS";
+
+        private string GetFooterClass()
+        {
+            return new CssBuilder()
+                .Add("sic-footer")
+                .Add($"sic-footer--{footerStyle}", FooterStyles.Contains(footerStyle))
+                .ToString();
+        }
+
+        private string GetFooterStyleChipClass(string id)
+        {
+            return new CssBuilder()
+                .Add("share-image-dialog__footer-style")
+                .Add("share-image-dialog__footer-style--active", footerStyle == id)
+                .ToString();
+        }
+
+        private static string FooterStyleSymbol(string id) => id switch
+        {
+            "brace" => "{ }",
+            "dash" => "—",
+            "centered" => "· ·",
+            "stacked" => "≡",
+            _ => "A B",
+        };
 
         private string cardThemeClass => $"sic--{theme}";
 
@@ -276,10 +313,11 @@ namespace SwashbucklerDiary.Rcl.Components
                 gradientPalette = gradientSetting;
             }
 
-            var sizeSetting = SettingService.Get(s => s.ShareImageSize);
-            if (!string.IsNullOrWhiteSpace(sizeSetting) && Sizes.Any(it => it.Id == sizeSetting))
+            // 页脚署名预设：进入对话框不读取尺寸持久化（每次默认 AUTO 自适应），署名样式持久化
+            var footerSetting = SettingService.Get(s => s.FooterStyle);
+            if (!string.IsNullOrWhiteSpace(footerSetting) && FooterStyles.Contains(footerSetting))
             {
-                sizeId = sizeSetting;
+                footerStyle = footerSetting;
             }
 
             _needPrepare = true;
@@ -297,13 +335,37 @@ namespace SwashbucklerDiary.Rcl.Components
             _needPrepare = true;
         }
 
+        private bool _wasVisible;
+
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
 
+            // 对话框组件常驻不销毁（OnInitialized 只跑一次）：每次打开时重置为默认态
+            if (Visible && !_wasVisible)
+            {
+                ResetToDefaults();
+            }
+
+            _wasVisible = Visible;
+
             BuildPreviewOptions();
             BuildDisplayContent(null);
             _needPrepare = true;
+        }
+
+        // 每次进入对话框回到默认：极简主题 + AUTO 自适应尺寸；
+        // 配色跟随极简默认（teal）但不写全局文字配色设置，避免影响 App 本体
+        private void ResetToDefaults()
+        {
+            theme = "flomo";
+            themeValue = "flomo";
+            if (ThemeDefaultPalettes.TryGetValue(theme, out var defaultPalette))
+            {
+                palette = defaultPalette;
+                paletteValue = defaultPalette;
+            }
+            sizeId = "auto";
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -412,7 +474,19 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             sizeId = id;
-            _ = SettingService.SetAsync(s => s.ShareImageSize, id);
+            // 尺寸选择仅当前会话生效：进入对话框始终回到 AUTO 自适应（不持久化）
+            _needPrepare = true;
+        }
+
+        private void HandleFooterStyleChanged(string id)
+        {
+            if (footerStyle == id)
+            {
+                return;
+            }
+
+            footerStyle = id;
+            _ = SettingService.SetAsync(s => s.FooterStyle, id);
             _needPrepare = true;
         }
 

@@ -952,6 +952,16 @@ html.m-overlay-scroll-blocked {
     --thumb-block: rgba(63, 167, 160, 0.12);
 }
 
+/* 备忘录：米黄纸橙黄头部 */
+.sic-thumb--memo {
+    --thumb-bg: #f7f2e4;
+    --thumb-brand: #e8a33d;
+    --thumb-ink: rgba(58, 58, 58, 0.75);
+    --thumb-strong: #3a3a3a;
+    --thumb-sub: rgba(58, 58, 58, 0.2);
+    --thumb-block: rgba(232, 163, 61, 0.16);
+}
+
 /* 便签：米白横版琥珀 */
 .sic-thumb--quote {
     --thumb-bg: #faf6ec;
@@ -1207,6 +1217,81 @@ html.m-overlay-scroll-blocked {
     text-overflow: ellipsis;
 }
 
+/* 署名预设变体（brace 为原有结构，以下为 4 种新增） */
+.sic-footer--dash {
+    justify-content: flex-end;
+    border-top: none;
+    padding-top: 4px;
+}
+
+.sic-footer__dash-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sic-ink, #2b2b2b);
+    white-space: nowrap;
+    max-width: 80%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sic-footer--centered {
+    justify-content: center;
+    border-top: none;
+    padding-top: 4px;
+}
+
+.sic-footer__centered {
+    font-size: 14px;
+    color: var(--sic-sub, #9a9a9a);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    max-width: 80%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sic-footer--stacked {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    border-top: none;
+    padding-top: 4px;
+}
+
+.sic-footer__stacked-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sic-ink, #2b2b2b);
+    white-space: nowrap;
+    max-width: 80%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sic-footer__stacked-date {
+    font-size: 11px;
+    color: var(--sic-sub, #9a9a9a);
+    letter-spacing: 0.04em;
+}
+
+.sic-footer--spaced {
+    justify-content: center;
+    border-top: none;
+    padding-top: 4px;
+}
+
+.sic-footer__spaced {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--sic-sub, #9a9a9a);
+    white-space: nowrap;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* ---------- archival（档案相纸，参考 flomo 分享卡） ---------- */
 .sic--archival {
     --sic-bg: #f2efe9;
@@ -1316,6 +1401,69 @@ html.m-overlay-scroll-blocked {
     --sic-hr: none;
     --sic-font: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
+
+/* ---------- memo（备忘录：米黄纸 + 橙黄头部，参考 flomo 分享卡） ---------- */
+.sic--memo {
+    --sic-bg: #f7f2e4;
+    --sic-ink: #3a3a3a;
+    --sic-sub: #9a917d;
+    --sic-brand: #e8a33d;
+    --sic-tag: #b58b45;
+    --sic-radius: 12px;
+    --sic-border: 1px solid rgba(232, 163, 61, 0.16);
+    --sic-shadow: 0 2px 14px rgba(120, 100, 60, 0.1);
+    --sic-hr: none;
+    --sic-font: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.sic--memo .sic-content {
+    line-height: 1.9;
+}
+
+.sic-memo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.sic-memo-head__brand {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--sic-brand, #e8a33d);
+    letter-spacing: 0.01em;
+}
+
+.sic-memo-head__icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--sic-brand, #e8a33d);
+    font-size: 15px;
+    font-style: normal;
+}
+
+.sic-memo-head__icons i {
+    font-style: normal;
+    line-height: 1;
+}
+
+.sic-memo-author {
+    margin-top: 20px;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sic-ink, #3a3a3a);
+}
+
+.sic-memo-date {
+    margin-top: 8px;
+    text-align: right;
+    font-size: 13px;
+    color: var(--sic-sub, #9a917d);
+    letter-spacing: 0.04em;
+}
+
 
 /* ---------- paper（暖纸信笺） ---------- */
 .sic--paper {
@@ -2480,6 +2628,30 @@ pre.xnote-code-block > code {
     opacity: 0.85;
 }
 
+/* 署名样式选择 chip */
+.share-image-dialog__footer-style {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    padding: 4px 10px;
+    margin-right: 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--m-theme-on-surface), 0.14);
+    background: transparent;
+    color: rgba(var(--m-theme-on-surface), var(--m-medium-emphasis-opacity));
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.share-image-dialog__footer-style--active {
+    border-color: rgb(var(--m-theme-primary));
+    color: rgb(var(--m-theme-primary));
+    background-color: rgba(var(--m-theme-primary), 0.1);
+}
+
 /* 固定比例画布：内容纵向自适应，正文区域溢出隐藏并配合 JS 自动收缩字号 */
 .share-image-card.sic--fixed-size {
     display: flex;
@@ -2521,6 +2693,9 @@ pre.xnote-code-block > code {
 .sic--fixed-size .sic-footer,
 .sic--fixed-size .sic-quote-top,
 .sic--fixed-size .sic-quote-author,
-.sic--fixed-size .sic-quote-bottom {
+.sic--fixed-size .sic-quote-bottom,
+.sic--fixed-size .sic-memo-head,
+.sic--fixed-size .sic-memo-author,
+.sic--fixed-size .sic-memo-date {
     flex: none;
 }

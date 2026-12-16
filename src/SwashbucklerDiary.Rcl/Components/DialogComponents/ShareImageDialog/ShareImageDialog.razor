@@ -79,6 +79,22 @@
                               @onclick='() => showFooter = !showFooter'>@(I18n.T("Show footer"))</span>
                     </div>
                 </div>
+
+                @if (showFooter)
+                {
+                    <div class="d-flex align-center mt-2 flex-wrap">
+                        <span class="text-caption me-2"
+                              style="opacity:.7;">@(I18n.T("Signature"))</span>
+                        @foreach (var fs in FooterStyles)
+                        {
+                            <button type="button"
+                                    class="@GetFooterStyleChipClass(fs)"
+                                    @onclick='() => HandleFooterStyleChanged(fs)'>
+                                @(FooterStyleSymbol(fs))
+                            </button>
+                        }
+                    </div>
+                }
             </div>
         }
 
@@ -100,6 +116,13 @@
                     <div class="sic-arch-date">@ArchivalDate</div>
                     <div class="sic-arch-brand">Captured by XNote</div>
                     <div class="sic-arch-chapter">@ChapterText</div>
+                }
+                else if (IsMemo)
+                {
+                    <div class="sic-memo-head">
+                        <span class="sic-memo-head__brand">&lt; XNote</span>
+                        <span class="sic-memo-head__icons"><i>#</i><i>◎</i><i>✦</i></span>
+                    </div>
                 }
                 else if (IsQuote)
                 {
@@ -149,7 +172,15 @@
                     </div>
                 }
 
-                @if (IsQuote)
+                @if (IsMemo)
+                {
+                    @if (showFooter)
+                    {
+                        <div class="sic-memo-author">— @FooterName</div>
+                        <div class="sic-memo-date">@MemoDateLine</div>
+                    }
+                }
+                else if (IsQuote)
                 {
                     <div class="sic-quote-author">@FooterName</div>
                     <div class="sic-quote-bottom">
@@ -168,13 +199,41 @@
 
                     @if (showFooter)
                     {
-                        <div class="sic-footer">
-                            <span class="sic-footer__open">{</span>
-                            <span class="sic-footer__by">Written by</span>
-                            <span class="sic-footer__dots"></span>
-                            <span class="sic-footer__name">@FooterName</span>
-                            <span class="sic-footer__close">}</span>
-                        </div>
+                        @if (footerStyle == "dash")
+                        {
+                            <div class="@GetFooterClass()">
+                                <span class="sic-footer__dash-name">— @FooterName</span>
+                            </div>
+                        }
+                        else if (footerStyle == "centered")
+                        {
+                            <div class="@GetFooterClass()">
+                                <span class="sic-footer__centered">· @FooterName ·</span>
+                            </div>
+                        }
+                        else if (footerStyle == "stacked")
+                        {
+                            <div class="@GetFooterClass()">
+                                <span class="sic-footer__stacked-name">— @FooterName</span>
+                                <span class="sic-footer__stacked-date">@diary.CreateTime.ToString("yyyy.MM.dd")</span>
+                            </div>
+                        }
+                        else if (footerStyle == "spaced")
+                        {
+                            <div class="@GetFooterClass()">
+                                <span class="sic-footer__spaced">@FooterName.ToUpperInvariant()</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="@GetFooterClass()">
+                                <span class="sic-footer__open">{</span>
+                                <span class="sic-footer__by">Written by</span>
+                                <span class="sic-footer__dots"></span>
+                                <span class="sic-footer__name">@FooterName</span>
+                                <span class="sic-footer__close">}</span>
+                            </div>
+                        }
                     }
                 }
                     </div>

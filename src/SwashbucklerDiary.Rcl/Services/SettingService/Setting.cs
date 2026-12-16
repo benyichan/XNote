@@ -72,6 +72,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public string TextColorPalette { get; set; } = "teal";
         public string ShareGradientPalette { get; set; } = "aurora";
         public string ShareImageSize { get; set; } = "auto";
+        public string FooterStyle { get; set; } = "dash";
         public bool OnThisDayNotificationEnabled { get; set; } = true;
         public string OnThisDayLastNotifyDate { get; set; } = string.Empty;
     }
