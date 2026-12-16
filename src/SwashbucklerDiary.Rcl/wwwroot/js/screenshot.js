@@ -1,5 +1,13 @@
 import { snapdom } from '../npm/snapdom@2.0.1/dist/snapdom.min.js';
 
+// 等浏览器完成一帧布局。切换画布尺寸后 aspect-ratio / flex 高度需要一到两帧才稳定，
+// 立刻读 clientHeight 会拿到旧值（甚至 0），导致图片高度上限算错、不随尺寸变化。
+function nextFrame() {
+    return new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
+}
+
 // 等待卡片内所有图片加载完成（失败/超时也算结束），返回图片总数
 // 图片是异步加载的：不等就测量会按"图还没加载"的高度算，导致预览与导出布局错位
 function waitForImages(card, timeoutMs = 4000) {
@@ -114,9 +122,23 @@ export async function prepareShareCard(cardSelector, stageSelector, retry = 0) {
         return;
     }
 
-    // 先立即测量一次，保证预览秒开（不等图片）
-    fitContent(card);
-    const ok = fitPreview(card, stage, scaler);
+    // 关键：切换尺寸后 aspect-ratio / flex 高度要一到两帧才稳定。立刻读 clientHeight
+    // 会拿到旧画布的值，导致 --sic-img-max 按旧尺寸算、图片不随新尺寸自适应。
+    await nextFrame();
+
+    // 等待期间用户可能又切了尺寸，重新取节点并确认仍是固定画布
+    const c = document.querySelector(cardSelector);
+    const s = document.querySelector(stageSelector);
+    if (!c || !s || !c.classList.contains('sic--fixed-size')) {
+        return;
+    }
+    const sc = c.parentElement;
+    if (!sc) {
+        return;
+    }
+
+    fitContent(c);
+    const ok = fitPreview(c, s, sc);
 
     if (!ok) {
         // 预览区尺寸还没就绪：稍后重试
@@ -128,18 +150,20 @@ export async function prepareShareCard(cardSelector, stageSelector, retry = 0) {
 
     // 图片加载完成后重新测量校正（不阻塞首屏，最多 2 轮）
     if (retry < 2) {
-        waitForImages(card).then(() => {
-            const c = document.querySelector(cardSelector);
-            const s = document.querySelector(stageSelector);
-            if (!c || !s || !c.classList.contains('sic--fixed-size')) {
+        waitForImages(c).then(async () => {
+            const cc = document.querySelector(cardSelector);
+            const ss = document.querySelector(stageSelector);
+            if (!cc || !ss || !cc.classList.contains('sic--fixed-size')) {
                 return;
             }
-            const sc = c.parentElement;
-            if (!sc) {
+            const scc = cc.parentElement;
+            if (!scc) {
                 return;
             }
-            fitContent(c);
-            fitPreview(c, s, sc);
+            // 图片加载会再次改变布局，等一帧让浏览器稳定后再算高度上限
+            await nextFrame();
+            fitContent(cc);
+            fitPreview(cc, ss, scc);
         });
     }
 }
