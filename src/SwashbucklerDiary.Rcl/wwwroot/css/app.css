@@ -1107,6 +1107,46 @@ html.m-overlay-scroll-blocked {
     white-space: pre-wrap;
 }
 
+/* 正文图片：Vditor 只约束宽度（max-width:100%），不约束高度，
+   竖长图会把正文区撑爆、固定画布下被 overflow:hidden 裁掉半截。
+   这里统一补上圆角与对齐，所有主题共用。
+   注意：不改 display，避免把行内小图变成块级元素破坏文字流；
+   自适应（auto）画布不设高度上限，保持「原图长图」语义。 */
+.share-image-card .sic-content img,
+.share-image-card .sic-content .vditor-reset img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    vertical-align: middle;
+}
+
+/* 表情符号等行内小图不做圆角 */
+.share-image-card .sic-content img.emoji,
+.share-image-card .sic-content .vditor-reset img.emoji {
+    border-radius: 0;
+    vertical-align: sub;
+}
+
+/* 固定比例画布：正文区高度被画布锁死，必须限制图片高度，
+   否则竖长图会被 overflow:hidden 裁掉半截。
+   --sic-img-max 由 JS 按正文区可用高度动态设定，并随 --sic-fit 同步收缩。 */
+.sic--fixed-size .sic-content img,
+.sic--fixed-size .sic-content .vditor-reset img {
+    max-height: calc(var(--sic-img-max, 360px) * var(--sic-fit, 1));
+    object-fit: contain;
+}
+
+/* 深色卡上的图片：去掉整体降透明度（会让照片发灰），改为轻微描边 */
+.sic--night .sic-content img,
+.sic--night .sic-content .vditor-reset img,
+.sic-grad--deep .sic-content img,
+.sic-grad--deep .sic-content .vditor-reset img,
+.sic-grad--dusk .sic-content img,
+.sic-grad--dusk .sic-content .vditor-reset img {
+    opacity: 1;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .14);
+}
+
 /* 标签 */
 .sic-tags {
     margin-top: 16px;
@@ -1556,10 +1596,6 @@ body.xnote-palette-amber {
 .sic--night .vditor-reset table td,
 .sic--night .vditor-reset table th {
     border: 1px solid rgba(209, 213, 218, 0.25);
-}
-
-.sic--night .vditor-reset img {
-    opacity: 0.92;
 }
 
 /* ==================== 随机回顾（XNote） ==================== */
