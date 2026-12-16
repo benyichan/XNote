@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- XNote 风格化冷启动画面：颜色随桌面图标风格切换 -->
+    <color name="splash_bg_celadon">#248F88</color>
+    <color name="splash_bg_indigo">#3852D4</color>
+    <color name="splash_bg_sunset">#EF6358</color>
+    <color name="splash_bg_midnight">#12171F</color>
+    <color name="splash_bg_sakura">#DE6A9C</color>
+
+    <style name="XNoteSplashCeladon" parent="Maui.SplashTheme">
+        <item name="android:windowBackground">@drawable/xnote_splash_layer_celadon</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg_celadon</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_celadon</item>
+    </style>
+
+    <style name="XNoteSplashIndigo" parent="Maui.SplashTheme">
+        <item name="android:windowBackground">@drawable/xnote_splash_layer_indigo</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg_indigo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_indigo</item>
+    </style>
+
+    <style name="XNoteSplashSunset" parent="Maui.SplashTheme">
+        <item name="android:windowBackground">@drawable/xnote_splash_layer_sunset</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg_sunset</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_sunset</item>
+    </style>
+
+    <style name="XNoteSplashMidnight" parent="Maui.SplashTheme">
+        <item name="android:windowBackground">@drawable/xnote_splash_layer_midnight</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg_midnight</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_midnight</item>
+    </style>
+
+    <style name="XNoteSplashSakura" parent="Maui.SplashTheme">
+        <item name="android:windowBackground">@drawable/xnote_splash_layer_sakura</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg_sakura</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_sakura</item>
+    </style>
+</resources>

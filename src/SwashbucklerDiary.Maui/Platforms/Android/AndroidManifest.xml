@@ -7,14 +7,17 @@
 				 android:hardwareAccelerated="true"
 				 android:usesCleartextTraffic="true">
 		<!-- 桌面图标样式：MainActivity 不再直接作为 Launcher 入口，由以下 activity-alias 提供。
-		     运行时通过 PackageManager 仅启用其中一个，实现切换桌面图标（默认启用青瓷 Teal）。 -->
+		     运行时通过 PackageManager 仅启用其中一个，实现切换桌面图标（默认启用青瓷 Teal）。
+		     每个 alias 指向独立的 MainActivity<Style> 子类，主题声明在 targetActivity 上，
+		     使系统冷启动 Splash 的配色与该图标风格一致（alias 自带 theme 在部分 ROM 上不生效）。 -->
 		<activity-alias
 			android:name="com.benyi.xnote.IconCeladon"
-			android:targetActivity="crc64dbff41cc3fd9694d.MainActivity"
+			android:targetActivity="crc64dbff41cc3fd9694d.MainActivityCeladon"
 			android:enabled="true"
 			android:exported="true"
 			android:icon="@mipmap/ic_launcher_celadon"
 			android:roundIcon="@mipmap/ic_launcher_celadon"
+			android:theme="@style/XNoteSplashCeladon"
 			android:label="@string/app_name">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
@@ -23,11 +26,12 @@
 		</activity-alias>
 		<activity-alias
 			android:name="com.benyi.xnote.IconIndigo"
-			android:targetActivity="crc64dbff41cc3fd9694d.MainActivity"
+			android:targetActivity="crc64dbff41cc3fd9694d.MainActivityIndigo"
 			android:enabled="false"
 			android:exported="true"
 			android:icon="@mipmap/ic_launcher_indigo"
 			android:roundIcon="@mipmap/ic_launcher_indigo"
+			android:theme="@style/XNoteSplashIndigo"
 			android:label="@string/app_name">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
@@ -36,11 +40,12 @@
 		</activity-alias>
 		<activity-alias
 			android:name="com.benyi.xnote.IconSunset"
-			android:targetActivity="crc64dbff41cc3fd9694d.MainActivity"
+			android:targetActivity="crc64dbff41cc3fd9694d.MainActivitySunset"
 			android:enabled="false"
 			android:exported="true"
 			android:icon="@mipmap/ic_launcher_sunset"
 			android:roundIcon="@mipmap/ic_launcher_sunset"
+			android:theme="@style/XNoteSplashSunset"
 			android:label="@string/app_name">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
@@ -49,11 +54,12 @@
 		</activity-alias>
 		<activity-alias
 			android:name="com.benyi.xnote.IconMidnight"
-			android:targetActivity="crc64dbff41cc3fd9694d.MainActivity"
+			android:targetActivity="crc64dbff41cc3fd9694d.MainActivityMidnight"
 			android:enabled="false"
 			android:exported="true"
 			android:icon="@mipmap/ic_launcher_midnight"
 			android:roundIcon="@mipmap/ic_launcher_midnight"
+			android:theme="@style/XNoteSplashMidnight"
 			android:label="@string/app_name">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
@@ -62,11 +68,12 @@
 		</activity-alias>
 		<activity-alias
 			android:name="com.benyi.xnote.IconSakura"
-			android:targetActivity="crc64dbff41cc3fd9694d.MainActivity"
+			android:targetActivity="crc64dbff41cc3fd9694d.MainActivitySakura"
 			android:enabled="false"
 			android:exported="true"
 			android:icon="@mipmap/ic_launcher_sakura"
 			android:roundIcon="@mipmap/ic_launcher_sakura"
+			android:theme="@style/XNoteSplashSakura"
 			android:label="@string/app_name">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
